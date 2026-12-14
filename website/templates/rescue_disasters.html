@@ -1,0 +1,376 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Life-Line | Disaster Information</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        :root {
+            --primary: #142D4E;
+            --secondary: #2878B5;
+            --light-blue: #EAF3FA;
+            --background: #F4F7FB;
+            --white: #FFFFFF;
+            --text: #243B53;
+            --muted: #64748B;
+            --border: #E2E8F0;
+        }
+
+        body {
+            background: var(--background);
+            color: var(--text);
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: 255px;
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            background: var(--primary);
+            padding: 25px 18px;
+            color: white;
+        }
+
+        .logo {
+            font-size: 23px;
+            font-weight: bold;
+            padding: 0 10px 25px;
+            border-bottom: 1px solid rgba(255,255,255,0.15);
+            margin-bottom: 25px;
+        }
+
+        .logo span {
+            color: #63B3ED;
+        }
+
+        .menu-title {
+            font-size: 11px;
+            color: #A9BED3;
+            font-weight: bold;
+            margin: 22px 10px 12px;
+            letter-spacing: 1px;
+        }
+
+        .menu a {
+            display: block;
+            color: #DCE8F3;
+            text-decoration: none;
+            padding: 13px;
+            margin: 5px 0;
+            border-radius: 7px;
+            font-size: 14px;
+            transition: 0.3s;
+        }
+
+        .menu a:hover,
+        .menu a.active {
+            background: var(--secondary);
+            color: white;
+        }
+
+        .menu a.logout {
+            color: #FFB4B4;
+        }
+
+        /* MAIN CONTENT */
+        .main {
+            margin-left: 255px;
+            min-height: 100vh;
+        }
+
+        /* NAVBAR */
+        .navbar {
+            height: 75px;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 35px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .navbar h3 {
+            color: var(--primary);
+            font-size: 19px;
+        }
+
+        .team-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 14px;
+            color: var(--text);
+        }
+
+        .team-icon {
+            width: 38px;
+            height: 38px;
+            background: var(--light-blue);
+            color: var(--secondary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        /* PAGE CONTAINER */
+        .container {
+            padding: 30px 35px;
+        }
+
+        .page-heading {
+            background: white;
+            padding: 25px 30px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            margin-bottom: 25px;
+            box-shadow: 0 3px 12px rgba(20,45,78,0.04);
+        }
+
+        .page-heading h2 {
+            color: var(--primary);
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+
+        .page-heading p {
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        /* TABLE CARD */
+        .table-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            box-shadow: 0 3px 12px rgba(20,45,78,0.05);
+            overflow-x: auto;
+        }
+
+        .table-card h3 {
+            color: var(--primary);
+            font-size: 18px;
+            margin-bottom: 20px;
+        }
+
+        table {
+            width: 100%;
+            min-width: 750px;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 15px 13px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+            font-size: 13px;
+        }
+
+        th {
+            background: var(--light-blue);
+            color: var(--primary);
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        td {
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        tr:hover td {
+            background: #F8FAFC;
+        }
+
+        .empty-row {
+            text-align: center;
+            color: var(--muted);
+            padding: 25px;
+        }
+
+        /* BACK BUTTON */
+        .back {
+            display: inline-block;
+            margin-top: 22px;
+            padding: 11px 18px;
+            background: var(--secondary);
+            color: white;
+            border-radius: 7px;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .back:hover {
+            background: var(--primary);
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 900px) {
+            .sidebar {
+                width: 220px;
+            }
+
+            .main {
+                margin-left: 220px;
+            }
+        }
+
+        @media (max-width: 650px) {
+            .sidebar {
+                position: relative;
+                width: 100%;
+                height: auto;
+            }
+
+            .main {
+                margin-left: 0;
+            }
+
+            .navbar {
+                padding: 0 20px;
+            }
+
+            .container {
+                padding: 20px;
+            }
+
+            .table-card {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+
+        <div class="logo">
+            🚨 LIFE<span>-LINE</span>
+        </div>
+
+        <div class="menu">
+
+            <div class="menu-title">MAIN MENU</div>
+
+            <a href="/rescue-dashboard" class="active">
+                📊 Dashboard
+            </a>
+
+            <div class="menu-title">RESCUE OPERATIONS</div>
+
+            <a href="/rescue-disasters">
+                🌪️ View Disasters
+            </a>
+
+            <a href="/rescue-villages">
+                🏘️ View Villages
+            </a>
+
+            <a href="/rescue-tasks">
+                📋 Assigned Tasks
+            </a>
+
+            <div class="menu-title">ACCOUNT</div>
+
+            <a href="/rescue-logout" class="logout">
+                🚪 Logout
+            </a>
+
+        </div>
+    </div>
+    <!-- MAIN CONTENT -->
+    <div class="main">
+
+        <!-- NAVBAR -->
+        <div class="navbar">
+
+            <h3>Rescue Team Dashboard</h3>
+
+            <div class="team-info">
+                <div class="team-icon">{{ request.user.first_name|default:"R"|slice:":1"|upper }}</div>
+                <span>{{ request.user.first_name|default:"Rescue Team" }}</span>
+            </div>
+
+        </div>
+
+        <div class="container">
+     
+            <div class="page-heading">
+
+                <h2>🌪️ Disaster Information</h2>
+
+                <p>
+                    View the reported disaster details, including
+                    disaster type, date, location, severity and description.
+                </p>
+
+            </div>
+
+            <!-- DISASTER TABLE -->
+            <div class="table-card">
+
+                <h3>Available Disaster Records</h3>
+
+                <table>
+
+                    <tr>
+                        <th>ID</th>
+                        <th>Disaster Type</th>
+                        <th>Date</th>
+                        <th>Location</th>
+                        <th>Severity</th>
+                        <th>Description</th>
+                    </tr>
+
+                    {% for disaster in disasters %}
+
+                    <tr>
+                        <td>{{ disaster.id }}</td>
+                        <td>{{ disaster.disaster_type }}</td>
+                        <td>{{ disaster.date }}</td>
+                        <td>{{ disaster.location }}</td>
+                        <td>{{ disaster.severity }}</td>
+                        <td>{{ disaster.description }}</td>
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="6" class="empty-row">
+                            No disaster information available.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </table>
+
+            </div>
+
+            <a class="back" href="/rescue-dashboard">
+                ← Back to Dashboard
+            </a>
+
+        </div>
+    </div>
+
+</body>
+</html>
+

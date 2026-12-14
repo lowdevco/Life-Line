@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Life-Line | Admin Login</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #0b1f33, #087e8b);
+        }
+
+        .login-box {
+            width: 380px;
+            background: white;
+            padding: 35px;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+        }
+
+        .logo {
+            text-align: center;
+            font-size: 38px;
+            margin-bottom: 10px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #12344d;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #667788;
+            font-size: 13px;
+            margin-bottom: 30px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #12344d;
+            font-weight: bold;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 20px;
+            border: 1px solid #ccd5dd;
+            border-radius: 7px;
+            font-size: 15px;
+        }
+
+        input:focus {
+            outline: 2px solid #087e8b;
+        }
+
+        button {
+            width: 100%;
+            padding: 13px;
+            background: #087e8b;
+            color: white;
+            border: none;
+            border-radius: 7px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #065f69;
+        }
+
+        .footer {
+            text-align: center;
+            color: #778899;
+            font-size: 12px;
+            margin-top: 25px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="login-box">
+
+        <div class="logo">🚨</div>
+
+        <h1>LIFE-LINE</h1>
+
+        <p class="subtitle">
+            AI-Based Disaster Relief Logistics System
+        </p>
+
+        {% if error %}<p style="color:#ff6b6b;margin-bottom:12px;">{{ error }}</p>{% endif %}
+        {% if message %}<p style="color:#51cf66;margin-bottom:12px;">{{ message }}</p>{% endif %}
+
+        <form method="POST" action="/login">
+        {% csrf_token %}
+
+    <label>Username</label>
+    <input
+        type="text"
+        
+        name="username"
+        placeholder="Enter username"
+        required
+    >
+
+    <label>Password</label>
+    <input
+        type="password"
+        name="password"
+        placeholder="Enter password"
+        required
+    >
+
+    <button type="submit">Login</button>
+
+</form>
+
+        <p style="margin-top: 14px; font-size: 13px; text-align: center;">
+            Don't have an account? <a href="{% url 'register' %}" style="color: #4dabf7; font-weight: 600;">Sign up</a>
+        </p>
+
+        <p class="footer">
+            Disaster Management & Emergency Response
+        </p>
+
+    </div>
+
+</body>
+</html>

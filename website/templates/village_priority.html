@@ -1,0 +1,144 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Village Priority | Life-Line</title>
+
+    <style>
+        body {
+            margin: 0;
+            padding: 30px;
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+            color: #263445;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        h1 {
+            color: #183b56;
+        }
+
+        .summary {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin: 25px 0;
+        }
+
+        .card {
+            flex: 1;
+            min-width: 180px;
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px #00000010;
+        }
+
+        .card h2 {
+            margin: 0;
+            font-size: 30px;
+        }
+
+        .table-box {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 13px;
+            border-bottom: 1px solid #e5e9ef;
+            text-align: left;
+        }
+
+        th {
+            background: #183b56;
+            color: white;
+        }
+
+        .High { color: #dc3545; font-weight: bold; }
+        .Medium { color: #e69b00; font-weight: bold; }
+        .Low { color: #198754; font-weight: bold; }
+
+        .back {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: #183b56;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .error {
+            color: #dc3545;
+            padding: 15px;
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <a href="{% url 'dashboard' %}" class="back">← Back to Dashboard</a>
+
+    <h1>AI Village Priority Prediction</h1>
+    <p>Village-wise disaster priority analysis</p>
+
+    {% if error %}
+        <p class="error">{{ error }}</p>
+    {% else %}
+
+    <div class="summary">
+        <div class="card">
+            <p>Total Villages</p>
+            <h2>{{ total_villages }}</h2>
+        </div>
+    </div>
+
+    <div class="table-box">
+        <h2>Village Priority Results</h2>
+
+        <table>
+            <thead>
+                <tr>
+                    {% for key in villages.0.keys %}
+                        <th>{{ key }}</th>
+                    {% endfor %}
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for village in villages %}
+                    <tr>
+                        {% for key, value in village.items %}
+                            {% if key == 'Predicted_Priority' %}
+                                <td class="{{ value }}">{{ value }}</td>
+                            {% else %}
+                                <td>{{ value }}</td>
+                            {% endif %}
+                        {% endfor %}
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="10">No village data available.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% endif %}
+</div>
+</body>
+</html>

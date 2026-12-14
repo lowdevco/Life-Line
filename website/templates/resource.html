@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Life-Line | Resource Management</title>
+
+    <style>
+        :root {
+            --primary: #142D4E;
+            --secondary: #2878B5;
+            --light-blue: #EAF3FA;
+            --background: #F4F7FB;
+            --white: #FFFFFF;
+            --text: #243B53;
+            --muted: #64748B;
+            --border: #E2E8F0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+
+        body {
+            background: var(--background);
+            color: var(--text);
+        }
+
+        /* SIDEBAR */
+
+        .sidebar {
+            width: 255px;
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            background: var(--primary);
+            color: var(--white);
+            padding: 25px 18px;
+            overflow-y: auto;
+        }
+
+        .logo {
+            font-size: 23px;
+            font-weight: bold;
+            padding: 8px 10px 28px;
+            border-bottom: 1px solid #36516F;
+        }
+
+        .logo span {
+            color: #7CC4F2;
+        }
+
+        .menu-title {
+            color: #AFC4D9;
+            font-size: 11px;
+            font-weight: bold;
+            letter-spacing: 1.5px;
+            margin: 28px 10px 14px;
+        }
+
+        .sidebar a {
+            display: block;
+            color: #EAF3FA;
+            text-decoration: none;
+            padding: 13px 12px;
+            border-radius: 8px;
+            margin-bottom: 7px;
+            font-size: 14px;
+            transition: 0.2s;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: var(--secondary);
+            color: var(--white);
+        }
+
+        .logout {
+            color: #FCA5A5 !important;
+            margin-top: 25px;
+        }
+
+        .logout:hover {
+            background: #FEE2E2 !important;
+            color: #B91C1C !important;
+        }
+
+        /* MAIN CONTENT */
+
+        .main {
+            margin-left: 255px;
+            min-height: 100vh;
+        }
+
+        /* TOP NAVBAR */
+
+        .navbar {
+            height: 75px;
+            background: var(--white);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 35px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+        }
+
+        .navbar h3 {
+            font-size: 19px;
+            color: var(--primary);
+        }
+
+        .admin-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+            color: var(--text);
+        }
+
+        .admin-icon {
+            background: var(--light-blue);
+            color: var(--secondary);
+            border-radius: 50%;
+            padding: 10px 13px;
+        }
+
+        /* PAGE CONTAINER */
+
+        .container {
+            padding: 30px 35px;
+        }
+
+        /* PAGE HEADING */
+
+        .page-heading {
+            background: linear-gradient(120deg, #142D4E, #2878B5);
+            color: var(--white);
+            padding: 30px 35px;
+            border-radius: 16px;
+            margin-bottom: 30px;
+        }
+
+        .page-heading h1 {
+            font-size: 26px;
+            margin-bottom: 10px;
+        }
+
+        .page-heading p {
+            color: #EAF3FA;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        /* FORM CARD */
+
+        .form-card {
+            background: var(--white);
+            padding: 30px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            max-width: 850px;
+        }
+
+        .form-card h2 {
+            color: var(--primary);
+            font-size: 20px;
+            margin-bottom: 8px;
+        }
+
+        .form-description {
+            color: var(--muted);
+            font-size: 14px;
+            margin-bottom: 25px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 14px;
+            color: var(--text);
+            background: var(--white);
+            outline: none;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--secondary);
+            box-shadow: 0 0 0 3px rgba(40,120,181,0.12);
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 14px;
+            background: var(--secondary);
+            color: var(--white);
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .submit-btn:hover {
+            background: var(--primary);
+        }
+
+        .secondary-links {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 22px;
+        }
+
+        .secondary-links a {
+            color: var(--secondary);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .secondary-links a:hover {
+            text-decoration: underline;
+        }
+
+        /* RESPONSIVE DESIGN */
+
+        @media (max-width: 1100px) {
+            .form-card {
+                max-width: 100%;
+            }
+        }
+
+        @media (max-width: 650px) {
+            .sidebar {
+                width: 190px;
+                padding: 20px 12px;
+            }
+
+            .main {
+                margin-left: 190px;
+            }
+
+            .container {
+                padding: 18px;
+            }
+
+            .navbar {
+                padding: 0 18px;
+            }
+
+            .navbar h3 {
+                font-size: 15px;
+            }
+
+            .admin-info {
+                font-size: 12px;
+            }
+
+            .page-heading {
+                padding: 22px;
+            }
+
+            .page-heading h1 {
+                font-size: 21px;
+            }
+
+            .form-card {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- LEFT SIDEBAR -->
+
+    <aside class="sidebar">
+
+        <div class="logo">
+            🚨 LIFE<span>-LINE</span>
+        </div>
+
+        <div class="menu-title">MAIN MENU</div>
+
+        <a href="/dashboard">
+            ▦ Dashboard
+        </a>
+
+        <div class="menu-title">SYSTEM MODULES</div>
+
+        <a href="/disaster">🌪️ Disaster Management</a>
+
+        <a href="/village">🏘️ Village Management</a>
+
+        <a href="/villages">📍 View Villages</a>
+
+        <a href="/hospital">🏥 Hospital Management</a>
+
+        <a href="/resource" class="active">📦 Resource Management</a>
+
+        <a href="/resources">📋 View Resources</a>
+
+        <a href="/assign-task">🚑 Assign Rescue Task</a>
+
+        <div class="menu-title">ACCOUNT</div>
+
+        <a href="/logout" class="logout">
+            ↪ Logout
+        </a>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+
+    <main class="main">
+
+        <!-- TOP NAVBAR -->
+
+        <nav class="navbar">
+
+            <h3>Resource Management</h3>
+
+            <div class="admin-info">
+                <span class="admin-icon">👤</span>
+                <span>Administrator</span>
+            </div>
+
+        </nav>
+
+        <div class="container">
+
+            <!-- PAGE HEADING -->
+
+            <section class="page-heading">
+
+                <h1>Resource Management 📦</h1>
+
+                <p>
+                    Manage emergency resources and monitor their
+                    availability for disaster relief operations.
+                </p>
+
+            </section>
+
+            <!-- RESOURCE FORM -->
+
+            <section class="form-card">
+
+                <h2>Add New Resource</h2>
+
+                <p class="form-description">
+                    Enter the resource details below to add them to the system.
+                </p>
+
+                <form method="POST" action="{% url 'resource' %}">
+                    {% csrf_token %}
+
+                    <div class="form-group">
+                        <label>Resource Name</label>
+
+                        <select name="resource_name" required>
+                            <option value="">Select Resource</option>
+                            <option>Food Packets</option>
+                            <option>Drinking Water</option>
+                            <option>Medicines</option>
+                            <option>Blankets</option>
+                            <option>First Aid Kits</option>
+                            <option>Rescue Vehicles</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Quantity</label>
+
+                        <input type="number" name="quantity"
+                               min="1" placeholder="Enter quantity" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Location</label>
+
+                        <input type="text" name="location"
+                               placeholder="Enter resource location" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Availability</label>
+
+                        <select name="availability" required>
+                            <option value="Available">Available</option>
+                            <option value="Distributed">Distributed</option>
+                            <option value="Out of Stock">Out of Stock</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="submit-btn">
+                        Add Resource
+                    </button>
+
+                </form>
+
+                <div class="secondary-links">
+                    <a href="/resources">📋 View Existing Resources</a>
+
+                    <a href="/dashboard">← Back to Dashboard</a>
+                </div>
+
+            </section>
+
+        </div>
+
+    </main>
+
+</body>
+</html>

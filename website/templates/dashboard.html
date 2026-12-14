@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Life-Line | Admin Dashboard</title>
+
+    <style>
+        :root {
+            --primary: #142D4E;
+            --secondary: #2878B5;
+            --light-blue: #EAF3FA;
+            --background: #F4F7FB;
+            --white: #FFFFFF;
+            --text: #243B53;
+            --muted: #64748B;
+            --border: #E2E8F0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+
+        body {
+            background: var(--background);
+            color: var(--text);
+        }
+
+        /* SIDEBAR */
+
+        .sidebar {
+            width: 255px;
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            background: var(--primary);
+            color: var(--white);
+            padding: 25px 18px;
+            overflow-y: auto;
+        }
+
+        .logo {
+            font-size: 23px;
+            font-weight: bold;
+            padding: 8px 10px 28px;
+            border-bottom: 1px solid #36516F;
+        }
+
+        .logo span {
+            color: #7CC4F2;
+        }
+
+        .menu-title {
+            color: #AFC4D9;
+            font-size: 11px;
+            font-weight: bold;
+            letter-spacing: 1.5px;
+            margin: 28px 10px 14px;
+        }
+
+        .sidebar a {
+            display: block;
+            color: #EAF3FA;
+            text-decoration: none;
+            padding: 13px 12px;
+            border-radius: 8px;
+            margin-bottom: 7px;
+            font-size: 14px;
+            transition: 0.2s;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: var(--secondary);
+            color: var(--white);
+        }
+
+        .logout {
+            color: #FCA5A5 !important;
+            margin-top: 25px;
+        }
+
+        .logout:hover {
+            background: #FEE2E2 !important;
+            color: #B91C1C !important;
+        }
+
+        /* MAIN CONTENT */
+
+        .main {
+            margin-left: 255px;
+            min-height: 100vh;
+        }
+
+        /* NAVBAR */
+
+        .navbar {
+            height: 75px;
+            background: var(--white);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 35px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+        }
+
+        .navbar h3 {
+            font-size: 19px;
+            color: var(--primary);
+        }
+
+        .admin-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+            color: var(--text);
+        }
+
+        .admin-icon {
+            background: var(--light-blue);
+            color: var(--secondary);
+            border-radius: 50%;
+            padding: 10px 13px;
+        }
+
+        /* PAGE CONTAINER */
+
+        .container {
+            padding: 30px 35px;
+        }
+
+        /* WELCOME BANNER */
+
+        .banner {
+            background: linear-gradient(120deg, #142D4E, #2878B5);
+            color: var(--white);
+            padding: 35px;
+            border-radius: 16px;
+            width: 100%;
+        }
+
+        .banner h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .banner p {
+            color: #EAF3FA;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        /* STATISTICS */
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 18px;
+            width: 100%;
+            margin-top: 30px;
+        }
+
+        .stat-card {
+            background: var(--white);
+            padding: 22px 18px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            min-width: 0;
+            transition: 0.2s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 7px 18px rgba(0,0,0,0.12);
+        }
+
+        .stat-icon {
+            font-size: 25px;
+            margin-bottom: 13px;
+        }
+
+        .stat-card h4 {
+            color: var(--muted);
+            font-size: 13px;
+            font-weight: 500;
+            margin-bottom: 12px;
+        }
+
+        .stat-card .number {
+            color: var(--primary);
+            font-size: 29px;
+            font-weight: 700;
+        }
+
+        /* QUICK ACTIONS */
+
+        .quick-actions {
+            margin-top: 35px;
+        }
+
+        .quick-actions h2 {
+            font-size: 22px;
+            color: var(--primary);
+            margin-bottom: 20px;
+        }
+
+        .action-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .action-card {
+            display: block;
+            background: var(--white);
+            padding: 25px 20px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            text-decoration: none;
+            color: var(--text);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            transition: 0.2s;
+        }
+
+        .action-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+            border-color: var(--secondary);
+        }
+
+        .action-card .icon {
+            font-size: 32px;
+            margin-bottom: 15px;
+        }
+
+        .action-card h3 {
+            font-size: 16px;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+
+        .action-card p {
+            font-size: 13px;
+            color: var(--muted);
+            line-height: 1.6;
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 1200px) {
+            .stats,
+            .action-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 650px) {
+            .sidebar {
+                width: 190px;
+                padding: 20px 12px;
+            }
+
+            .main {
+                margin-left: 190px;
+            }
+
+            .container {
+                padding: 18px;
+            }
+
+            .navbar {
+                padding: 0 18px;
+            }
+
+            .navbar h3 {
+                font-size: 15px;
+            }
+
+            .admin-info {
+                font-size: 12px;
+            }
+
+            .banner {
+                padding: 22px;
+            }
+
+            .banner h1 {
+                font-size: 21px;
+            }
+
+            .stats,
+            .action-grid {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- SIDEBAR -->
+
+    <aside class="sidebar">
+
+        <div class="logo">
+            🚨 LIFE<span>-LINE</span>
+        </div>
+
+        <div class="menu-title">MAIN MENU</div>
+
+        <a href="{% url 'dashboard' %}" class="active">
+            ▦ Dashboard
+        </a>
+
+        <div class="menu-title">SYSTEM MODULES</div>
+
+        <a href="{% url 'disaster' %}">🌪️ Disaster Management</a>
+
+        <a href="{% url 'village' %}">🏘️ Village Management</a>
+
+        <a href="{% url 'villages' %}">📍 View Villages</a>
+
+        <a href="{% url 'hospital' %}">🏥 Hospital Management</a>
+
+        <a href="{% url 'resource' %}">📦 Resource Management</a>
+
+        <a href="{% url 'resources' %}">📋 View Resources</a>
+
+        <a href="{% url 'assign_task' %}">🚑 Assign Rescue Task</a>
+
+        <div class="menu-title">AI & ANALYTICS</div>
+
+        <a href="{% url 'damage_prediction' %}">🧠 Damage Prediction</a>
+        <a href="{% url 'road_accessibility' %}">🛣️ Road Accessibility</a>
+        <a href="{% url 'village_priority' %}">📊 Village Priority</a>
+        <a href="{% url 'route_optimization' %}">🗺️ Route Optimization</a>
+
+        <div class="menu-title">ACCOUNT</div>
+
+        <a href="{% url 'logout' %}" class="logout">
+            ↪ Logout
+        </a>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+
+    <main class="main">
+
+        <!-- NAVBAR -->
+
+        <nav class="navbar">
+
+            <h3>Admin Dashboard</h3>
+
+            <div class="admin-info">
+                <span class="admin-icon">👤</span>
+                <span>{{ request.user.first_name|default:"Administrator" }}</span>
+            </div>
+
+        </nav>
+
+
+        <div class="container">
+
+            <!-- WELCOME BANNER -->
+
+            <section class="banner">
+
+                <h1>Welcome, Admin! 👋</h1>
+
+                <p>
+                    AI-Based Disaster Relief Logistics System
+                </p>
+
+                <p style="margin-top: 10px;">
+                    Monitor disaster situations and manage
+                    emergency relief operations efficiently.
+                </p>
+
+                <!-- STATISTICS -->
+
+                <div class="stats">
+
+                    <div class="stat-card">
+                        <div class="stat-icon">🌍</div>
+                        <h4>Total Disasters</h4>
+                        <div class="number">{{ total_disasters }}</div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon">🏘️</div>
+                        <h4>Affected Villages</h4>
+                        <div class="number">{{ total_villages }}</div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon">🚑</div>
+                        <h4>Injured People</h4>
+                        <div class="number">{{ total_injured }}</div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon">📦</div>
+                        <h4>Available Resources</h4>
+                        <div class="number">{{ total_resources }}</div>
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- QUICK ACTIONS -->
+
+            <section class="quick-actions">
+
+                <h2>Quick Actions</h2>
+
+                <div class="action-grid">
+
+                    <a href="{% url 'villages' %}" class="action-card">
+                        <div class="icon">🏘️</div>
+                        <h3>Village Management</h3>
+                        <p>View and manage affected villages and population details.</p>
+                    </a>
+
+                    <a href="{% url 'resources' %}" class="action-card">
+                        <div class="icon">📦</div>
+                        <h3>Resource Management</h3>
+                        <p>Monitor and manage available emergency relief resources.</p>
+                    </a>
+
+                    <a href="{% url 'hospital' %}" class="action-card">
+                        <div class="icon">🏥</div>
+                        <h3>Hospital Management</h3>
+                        <p>Manage hospital information and medical facilities.</p>
+                    </a>
+
+                    <a href="{% url 'assign_task' %}" class="action-card">
+                        <div class="icon">🚑</div>
+                        <h3>Rescue Management</h3>
+                        <p>Assign and coordinate emergency rescue operations.</p>
+                    </a>
+
+                    <a href="{% url 'damage_prediction' %}" class="action-card">
+                        <div class="icon">🧠</div>
+                        <h3>Damage Prediction</h3>
+                        <p>Classify disaster damage severity from uploaded imagery.</p>
+                    </a>
+
+                    <a href="{% url 'road_accessibility' %}" class="action-card">
+                        <div class="icon">🛣️</div>
+                        <h3>Road Accessibility</h3>
+                        <p>Inspect open, restricted, and blocked road segments.</p>
+                    </a>
+
+                    <a href="{% url 'village_priority' %}" class="action-card">
+                        <div class="icon">📊</div>
+                        <h3>Village Priority</h3>
+                        <p>Review AI-ranked priority scores across villages.</p>
+                    </a>
+
+                    <a href="{% url 'route_optimization' %}" class="action-card">
+                        <div class="icon">🗺️</div>
+                        <h3>Route Optimization</h3>
+                        <p>View optimized rescue and supply delivery routes.</p>
+                    </a>
+
+                </div>
+
+            </section>
+
+        </div>
+
+    </main>
+
+</body>
+</html>

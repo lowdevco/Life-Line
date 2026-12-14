@@ -1,0 +1,117 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Village - Life-Line</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            padding: 30px;
+            color: #12344d;
+        }
+
+        .container {
+            max-width: 650px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px #ddd;
+        }
+
+        h1 {
+            color: #0b1f33;
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 11px;
+            margin-top: 7px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            box-sizing: border-box;
+        }
+
+        button {
+            margin-top: 22px;
+            padding: 12px 22px;
+            background: #087e8b;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .back {
+            display: inline-block;
+            margin-top: 20px;
+            color: #087e8b;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <h1>✏️ Edit Village Details</h1>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <label>Village Name</label>
+        <input type="text" name="village_name"
+               value="{{ village.village_name }}" required>
+
+        <label>District</label>
+        <input type="text" name="district"
+               value="{{ village.district }}" required>
+
+        <label>Population</label>
+        <input type="number" name="population"
+               value="{{ village.population }}" min="0" required>
+
+        <label>Injured People</label>
+        <input type="number" name="injured_people"
+               value="{{ village.injured_people }}" min="0" required>
+
+        <label>Children</label>
+        <input type="number" name="children"
+               value="{{ village.children }}" min="0" required>
+
+        <label>Elderly People</label>
+        <input type="number" name="elderly_people"
+               value="{{ village.elderly_people }}" min="0" required>
+
+        <label>Road Condition</label>
+        <input type="text" name="road_condition"
+               value="{{ village.road_condition }}" required>
+
+        <label>Hospital Availability</label>
+        <input type="text" name="hospital_availability"
+               value="{{ village.hospital_availability }}" required>
+
+        <label>Available Resources</label>
+        <input type="text" name="available_resources"
+               value="{{ village.available_resources }}">
+
+        <button type="submit">Update Village</button>
+
+    </form>
+
+    <a class="back" href="/villages">← Back to Village Details</a>
+
+</div>
+</body>
+</html>

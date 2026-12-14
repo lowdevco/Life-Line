@@ -1,0 +1,394 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Disaster Management - Life-Line</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #F4F7FB;
+            color: #243B53;
+        }
+
+        /* SIDEBAR */
+
+        .sidebar {
+            width: 255px;
+            height: 100vh;
+            background: #142D4E;
+            position: fixed;
+            top: 0;
+            left: 0;
+            padding: 25px 18px;
+            color: white;
+            overflow-y: auto;
+        }
+
+        .logo {
+            padding: 5px 10px 28px;
+            border-bottom: 1px solid #36516F;
+        }
+
+        .logo h2 {
+            font-size: 25px;
+            color: white;
+            letter-spacing: 1px;
+        }
+
+        .logo span {
+            color: #7CC4F2;
+        }
+
+        .menu {
+            margin-top: 20px;
+        }
+
+        .menu-title {
+            color: #AFC4D9;
+            font-size: 11px;
+            font-weight: bold;
+            letter-spacing: 1px;
+            margin: 25px 12px 10px;
+        }
+
+        .menu a {
+            display: block;
+            color: #EAF3FA;
+            text-decoration: none;
+            padding: 13px 12px;
+            margin-bottom: 5px;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: 0.3s;
+        }
+
+        .menu a:hover,
+        .menu a.active {
+            background: #2878B5;
+            color: white;
+        }
+
+        /* MAIN CONTENT */
+
+        .main {
+            margin-left: 255px;
+            padding: 30px 40px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 35px;
+        }
+
+        .topbar h1 {
+            font-size: 25px;
+            color: #142D4E;
+        }
+
+        .admin {
+            background: white;
+            padding: 11px 18px;
+            border-radius: 8px;
+            color: #2878B5;
+            font-size: 14px;
+            font-weight: bold;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        /* PAGE INTRO */
+
+        .page-intro {
+            margin-bottom: 25px;
+        }
+
+        .page-intro h2 {
+            color: #142D4E;
+            font-size: 22px;
+            margin-bottom: 8px;
+        }
+
+        .page-intro p {
+            color: #64748B;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        /* FORM CARD */
+
+        .form-card {
+            max-width: 900px;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 3px 15px rgba(20,45,78,0.07);
+            border: 1px solid #E2E8F0;
+        }
+
+        .form-title {
+            font-size: 18px;
+            color: #142D4E;
+            padding-bottom: 18px;
+            margin-bottom: 25px;
+            border-bottom: 1px solid #E2E8F0;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 22px;
+        }
+
+        .form-group {
+            margin-bottom: 5px;
+        }
+
+        label {
+            display: block;
+            font-size: 14px;
+            font-weight: bold;
+            margin-bottom: 9px;
+            color: #334E68;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #CBD5E1;
+            border-radius: 7px;
+            background: #FFFFFF;
+            font-size: 14px;
+            color: #243B53;
+            outline: none;
+            transition: 0.2s;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            border-color: #2878B5;
+            box-shadow: 0 0 0 3px rgba(40,120,181,0.12);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        /* BUTTONS */
+
+        .form-actions {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            margin-top: 28px;
+        }
+
+        button {
+            background: #2878B5;
+            color: white;
+            border: none;
+            padding: 13px 25px;
+            border-radius: 7px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background: #195D91;
+        }
+
+        .back {
+            color: #2878B5;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .back:hover {
+            text-decoration: underline;
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 850px) {
+            .main {
+                padding: 25px 20px;
+            }
+        }
+
+        @media (max-width: 650px) {
+            .sidebar {
+                position: relative;
+                width: 100%;
+                height: auto;
+            }
+
+            .main {
+                margin-left: 0;
+                padding: 20px 15px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .full-width {
+                grid-column: auto;
+            }
+
+            .topbar {
+                gap: 15px;
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- SIDEBAR -->
+
+    <aside class="sidebar">
+
+        <div class="logo">
+            <h2>🚨 LIFE<span>-LINE</span></h2>
+        </div>
+
+        <nav class="menu">
+
+            <p class="menu-title">MAIN MENU</p>
+
+            <a href="/dashboard">▦ Dashboard</a>
+
+            <p class="menu-title">SYSTEM MODULES</p>
+
+            <a href="/disaster" class="active">🌪️ Disaster Management</a>
+            <a href="/village">🏘️ Village Management</a>
+            <a href="/villages">📍 View Villages</a>
+            <a href="/hospital">🏥 Hospital Management</a>
+            <a href="/resource">📦 Resource Management</a>
+            <a href="/resources">📋 View Resources</a>
+            <a href="/assign-task">🚑 Assign Rescue Task</a>
+
+            <p class="menu-title">ACCOUNT</p>
+
+            <a href="/logout">↪ Logout</a>
+
+        </nav>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+
+    <main class="main">
+
+        <div class="topbar">
+            <h1>Disaster Management</h1>
+            <div class="admin">Administrator</div>
+        </div>
+
+        <div class="page-intro">
+            <h2>Disaster Information</h2>
+            <p>
+                Register and manage disaster-related information
+                to support effective disaster relief operations.
+            </p>
+        </div>
+
+        <!-- DISASTER FORM -->
+
+        <div class="form-card">
+
+            <h3 class="form-title">Add New Disaster</h3>
+
+            <form method="POST" action="{% url 'disaster' %}">
+                {% csrf_token %}
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+                        <label>Disaster Type</label>
+
+                        <select name="disaster_type" required>
+                            <option value="">Select Disaster</option>
+                            <option>Flood</option>
+                            <option>Earthquake</option>
+                            <option>Cyclone</option>
+                            <option>Landslide</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Date</label>
+
+                        <input type="date" name="date" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Location</label>
+
+                        <input type="text"
+                               name="location"
+                               placeholder="Enter disaster location"
+                               required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Severity Level</label>
+
+                        <select name="severity" required>
+                            <option value="">Select Severity</option>
+                            <option>Low</option>
+                            <option>Medium</option>
+                            <option>High</option>
+                            <option>Critical</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label>Description</label>
+
+                        <textarea name="description"
+                                  rows="4"
+                                  placeholder="Enter disaster details..."></textarea>
+                    </div>
+
+                </div>
+
+                <div class="form-actions">
+
+                    <button type="submit">
+                        Save Disaster
+                    </button>
+
+                    <a href="/dashboard" class="back">
+                        ← Back to Dashboard
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </main>
+
+</body>
+</html>

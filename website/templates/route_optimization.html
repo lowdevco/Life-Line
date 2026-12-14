@@ -1,0 +1,160 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Route Optimization | Life-Line</title>
+
+    <style>
+        body {
+            margin: 0;
+            padding: 30px;
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+            color: #263445;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        h1 {
+            color: #183b56;
+        }
+
+        .summary {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            margin: 25px 0;
+            box-shadow: 0 3px 12px #00000010;
+        }
+
+        .summary h2 {
+            font-size: 32px;
+            margin: 5px 0;
+        }
+
+        .table-box {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 900px;
+        }
+
+        th, td {
+            padding: 13px;
+            border-bottom: 1px solid #e5e9ef;
+            text-align: left;
+        }
+
+        th {
+            background: #183b56;
+            color: white;
+        }
+
+        .High {
+            color: #dc3545;
+            font-weight: bold;
+        }
+
+        .Medium {
+            color: #e69b00;
+            font-weight: bold;
+        }
+
+        .Low {
+            color: #198754;
+            font-weight: bold;
+        }
+
+        .back {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: #183b56;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .error {
+            color: #dc3545;
+            padding: 15px;
+        }
+
+        .note {
+            margin-top: 20px;
+            padding: 15px;
+            background: #fff3cd;
+            border-radius: 8px;
+            color: #664d03;
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <a href="{% url 'dashboard' %}" class="back">← Back to Dashboard</a>
+
+    <h1>Route Optimization</h1>
+    <p>AI-based rescue route optimization results</p>
+
+    {% if error %}
+        <p class="error">{{ error }}</p>
+    {% else %}
+
+    <div class="summary">
+        <p>Total Optimized Routes</p>
+        <h2>{{ total_routes }}</h2>
+    </div>
+
+    <div class="table-box">
+        <h2>Optimized Rescue Routes</h2>
+
+        <table>
+            <thead>
+                <tr>
+                    {% for key in routes.0.keys %}
+                        <th>{{ key }}</th>
+                    {% endfor %}
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for route in routes %}
+                    <tr>
+                        {% for key, value in route.items %}
+                            {% if key == 'Predicted_Priority' %}
+                                <td class="{{ value }}">{{ value }}</td>
+                            {% else %}
+                                <td>{{ value }}</td>
+                            {% endif %}
+                        {% endfor %}
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="10">No route data available.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="note">
+        <strong>Important:</strong> These are AI-generated route suggestions.
+        Rescue teams must verify current road conditions and safety before travel.
+    </div>
+
+    {% endif %}
+
+</div>
+</body>
+</html>
