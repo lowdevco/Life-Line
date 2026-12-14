@@ -1,0 +1,5 @@
+winget install --id Python.Python.3.11 -e
+
+# env installing cmd
+
+py -3.11 -m venv env

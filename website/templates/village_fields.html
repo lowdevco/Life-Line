@@ -1,0 +1,91 @@
+{% if error %}
+    <p class="error">{{ error }}</p>
+{% endif %}
+
+<div class="form-grid">
+    <div class="field">
+        <label for="village_name">Village Name</label>
+        <input type="text" id="village_name" name="village_name" value="{{ village.village_name|default:'' }}" required>
+    </div>
+
+    <div class="field">
+        <label for="district">District</label>
+        <input type="text" id="district" name="district" value="{{ village.district|default:'Nilgiris' }}" required>
+    </div>
+
+    <div class="field">
+        <label for="population">Population</label>
+        <input type="number" id="population" name="population" min="0" value="{{ village.population|default:0 }}" required>
+    </div>
+
+    <div class="field">
+        <label for="injured_people">Injured People</label>
+        <input type="number" id="injured_people" name="injured_people" min="0" value="{{ village.injured_people|default:0 }}">
+    </div>
+
+    <div class="field">
+        <label for="children">Children</label>
+        <input type="number" id="children" name="children" min="0" value="{{ village.children|default:0 }}">
+    </div>
+
+    <div class="field">
+        <label for="elderly_people">Elderly People</label>
+        <input type="number" id="elderly_people" name="elderly_people" min="0" value="{{ village.elderly_people|default:0 }}">
+    </div>
+
+    <div class="field">
+        <label for="road_condition">Road Condition</label>
+        <select id="road_condition" name="road_condition">
+            <option value="Good" {% if village.road_condition == 'Good' %}selected{% endif %}>Good</option>
+            <option value="Damaged" {% if village.road_condition == 'Damaged' %}selected{% endif %}>Damaged</option>
+            <option value="Blocked" {% if village.road_condition == 'Blocked' %}selected{% endif %}>Blocked</option>
+        </select>
+    </div>
+
+    <div class="field">
+        <label for="hospital_availability">Hospital in Village</label>
+        <select id="hospital_availability" name="hospital_availability">
+            <option value="Available" {% if village.hospital_availability == 'Available' %}selected{% endif %}>Available</option>
+            <option value="Not Available" {% if village.hospital_availability == 'Not Available' %}selected{% endif %}>Not Available</option>
+        </select>
+    </div>
+
+    <div class="field">
+        <label for="disaster">Affected by Disaster</label>
+        <select id="disaster" name="disaster">
+            <option value="">Not affected</option>
+            {% for d in disasters %}
+                <option value="{{ d.id }}" {% if d.id == village.disaster_id %}selected{% endif %}>{{ d.disaster_type }} – {{ d.location }} ({{ d.date }})</option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div class="field">
+        <label for="damage_level">
+            Damage Level
+            {% if village.damage_source == 'model' %}<span class="badge model">AI {{ village.damage_confidence }}%</span>{% elif village.damage_source == 'manual' %}<span class="badge manual">Manual</span>{% endif %}
+        </label>
+        <select id="damage_level" name="damage_level">
+            <option value="">Not assessed</option>
+            <option value="no_damage" {% if village.damage_level == 'no_damage' %}selected{% endif %}>No damage</option>
+            <option value="minor_damage" {% if village.damage_level == 'minor_damage' %}selected{% endif %}>Minor damage</option>
+            <option value="major_damage" {% if village.damage_level == 'major_damage' %}selected{% endif %}>Major damage</option>
+            <option value="destroyed" {% if village.damage_level == 'destroyed' %}selected{% endif %}>Destroyed</option>
+        </select>
+    </div>
+
+    <div class="field">
+        <label for="latitude">Latitude</label>
+        <input type="number" id="latitude" name="latitude" step="any" min="-90" max="90" value="{{ village.latitude|default_if_none:''|stringformat:'s' }}" placeholder="e.g. 11.4102">
+    </div>
+
+    <div class="field">
+        <label for="longitude">Longitude</label>
+        <input type="number" id="longitude" name="longitude" step="any" min="-180" max="180" value="{{ village.longitude|default_if_none:''|stringformat:'s' }}" placeholder="e.g. 76.6950">
+    </div>
+
+    <div class="field full">
+        <label for="available_resources">Notes on Local Resources</label>
+        <textarea id="available_resources" name="available_resources" rows="3">{{ village.available_resources|default:'' }}</textarea>
+    </div>
+</div>

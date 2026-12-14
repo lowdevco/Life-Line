@@ -1,387 +1,48 @@
-
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Life-Line | Village Information</title>
-
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: Arial, sans-serif;
-        }
-
-        :root {
-            --primary: #142D4E;
-            --secondary: #2878B5;
-            --light-blue: #EAF3FA;
-            --background: #F4F7FB;
-            --white: #FFFFFF;
-            --text: #243B53;
-            --muted: #64748B;
-            --border: #E2E8F0;
-        }
-
-        body {
-            background: var(--background);
-            color: var(--text);
-        }
-
-        /* SIDEBAR */
-        .sidebar {
-            width: 255px;
-            height: 100vh;
-            position: fixed;
-            top: 0;
-            left: 0;
-            background: var(--primary);
-            padding: 25px 18px;
-            color: white;
-        }
-
-        .logo {
-            font-size: 23px;
-            font-weight: bold;
-            padding: 0 10px 25px;
-            border-bottom: 1px solid rgba(255,255,255,0.15);
-            margin-bottom: 25px;
-        }
-
-        .logo span {
-            color: #63B3ED;
-        }
-
-        .menu-title {
-            font-size: 11px;
-            color: #A9BED3;
-            font-weight: bold;
-            margin: 22px 10px 12px;
-            letter-spacing: 1px;
-        }
-
-        .menu a {
-            display: block;
-            color: #DCE8F3;
-            text-decoration: none;
-            padding: 13px;
-            margin: 5px 0;
-            border-radius: 7px;
-            font-size: 14px;
-            transition: 0.3s;
-        }
-
-        .menu a:hover,
-        .menu a.active {
-            background: var(--secondary);
-            color: white;
-        }
-
-        .menu a.logout {
-            color: #FFB4B4;
-        }
-
-        /* MAIN CONTENT */
-        .main {
-            margin-left: 255px;
-            min-height: 100vh;
-        }
-
-        /* NAVBAR */
-        .navbar {
-            height: 75px;
-            background: white;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 0 35px;
-            border-bottom: 1px solid var(--border);
-        }
-
-        .navbar h3 {
-            color: var(--primary);
-            font-size: 19px;
-        }
-
-        .team-info {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            font-size: 14px;
-            color: var(--text);
-        }
-
-        .team-icon {
-            width: 38px;
-            height: 38px;
-            background: var(--light-blue);
-            color: var(--secondary);
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: bold;
-        }
-
-        /* PAGE CONTAINER */
-        .container {
-            padding: 30px 35px;
-        }
-
-        .page-heading {
-            background: white;
-            padding: 25px 30px;
-            border-radius: 12px;
-            border: 1px solid var(--border);
-            margin-bottom: 25px;
-            box-shadow: 0 3px 12px rgba(20,45,78,0.04);
-        }
-
-        .page-heading h2 {
-            color: var(--primary);
-            font-size: 24px;
-            margin-bottom: 8px;
-        }
-
-        .page-heading p {
-            color: var(--muted);
-            font-size: 14px;
-            line-height: 1.6;
-        }
-
-        /* TABLE CARD */
-        .table-card {
-            background: white;
-            padding: 25px;
-            border-radius: 12px;
-            border: 1px solid var(--border);
-            box-shadow: 0 3px 12px rgba(20,45,78,0.05);
-            overflow-x: auto;
-        }
-
-        .table-card h3 {
-            color: var(--primary);
-            font-size: 18px;
-            margin-bottom: 20px;
-        }
-
-        table {
-            width: 100%;
-            min-width: 1100px;
-            border-collapse: collapse;
-        }
-
-        th, td {
-            padding: 14px 12px;
-            text-align: left;
-            border-bottom: 1px solid var(--border);
-            font-size: 13px;
-            line-height: 1.6;
-        }
-
-        th {
-            background: var(--light-blue);
-            color: var(--primary);
-            font-weight: bold;
-            white-space: nowrap;
-        }
-
-        td {
-            color: var(--text);
-        }
-
-        tr:hover td {
-            background: #F8FAFC;
-        }
-
-        .empty-row {
-            text-align: center;
-            color: var(--muted);
-            padding: 25px;
-        }
-
-        /* BACK BUTTON */
-        .back {
-            display: inline-block;
-            margin-top: 22px;
-            padding: 11px 18px;
-            background: var(--secondary);
-            color: white;
-            border-radius: 7px;
-            text-decoration: none;
-            font-size: 14px;
-            font-weight: bold;
-            transition: 0.3s;
-        }
-
-        .back:hover {
-            background: var(--primary);
-        }
-
-        /* RESPONSIVE */
-        @media (max-width: 900px) {
-            .sidebar {
-                width: 220px;
-            }
-
-            .main {
-                margin-left: 220px;
-            }
-        }
-
-        @media (max-width: 650px) {
-            .sidebar {
-                position: relative;
-                width: 100%;
-                height: auto;
-            }
-
-            .main {
-                margin-left: 0;
-            }
-
-            .navbar {
-                padding: 0 20px;
-            }
-
-            .container {
-                padding: 20px;
-            }
-
-            .table-card {
-                padding: 15px;
-            }
-        }
-    </style>
-</head>
-
-<body>
-
-    <!-- SIDEBAR -->
-    <div class="sidebar">
-
-        <div class="logo">
-            🚨 LIFE<span>-LINE</span>
-        </div>
-
-        <div class="menu">
-
-            <div class="menu-title">MAIN MENU</div>
-
-            <a href="/rescue-dashboard" class="active">
-                📊 Dashboard
-            </a>
-
-            <div class="menu-title">RESCUE OPERATIONS</div>
-
-            <a href="/rescue-disasters">
-                🌪️ View Disasters
-            </a>
-
-            <a href="/rescue-villages">
-                🏘️ View Villages
-            </a>
-
-            <a href="/rescue-tasks">
-                📋 Assigned Tasks
-            </a>
-
-            <div class="menu-title">ACCOUNT</div>
-
-            <a href="/rescue-logout" class="logout">
-                🚪 Logout
-            </a>
-
-        </div>
-    </div>
-
-    <!-- MAIN CONTENT -->
-    <div class="main">
-
-        <!-- NAVBAR -->
-        <div class="navbar">
-
-            <h3>Village Information</h3>
-
-            <div class="team-info">
-                <div class="team-icon">R</div>
-                <span>Rescue Team</span>
-            </div>
-
-        </div>
-
-        <div class="container">
-
-            <!-- PAGE HEADING -->
-            <div class="page-heading">
-
-                <h2>🏘️ Village Information</h2>
-
-                <p>
-                    View affected village details, population,
-                    injured people, children, elderly people,
-                    road conditions, hospital availability
-                    and available resources.
-                </p>
-
-            </div>
-
-            <!-- VILLAGE TABLE -->
-            <div class="table-card">
-
-                <h3>Available Village Records</h3>
-
-                <table>
-
-                    <tr>
-                        <th>ID</th>
-                        <th>Village Name</th>
-                        <th>District</th>
-                        <th>Population</th>
-                        <th>Injured People</th>
-                        <th>Children</th>
-                        <th>Elderly People</th>
-                        <th>Road Condition</th>
-                        <th>Hospital</th>
-                        <th>Available Resources</th>
-                    </tr>
-
-                    {% for village in villages %}
-
-                    <tr>
-                        <td>{{ village.id }}</td>
-                        <td>{{ village.village_name }}</td>
-                        <td>{{ village.district }}</td>
-                        <td>{{ village.population }}</td>
-                        <td>{{ village.injured_people }}</td>
-                        <td>{{ village.children }}</td>
-                        <td>{{ village.elderly_people }}</td>
-                        <td>{{ village.road_condition }}</td>
-                        <td>{{ village.hospital_availability }}</td>
-                        <td>{{ village.available_resources }}</td>
-                    </tr>
-
-                    {% empty %}
-
-                    <tr>
-                        <td colspan="10" class="empty-row">
-                            No village information available.
-                        </td>
-                    </tr>
-
-                    {% endfor %}
-
-                </table>
-
-            </div>
-
-            <a class="back" href="/rescue-dashboard">
-                ← Back to Dashboard
-            </a>
-
-        </div>
-    </div>
-
-</body>
-</html>
-
+{% extends 'base.html' %}
+
+{% block title %}Villages{% endblock %}
+{% block page_title %}Villages{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+    <h2 class="inline-icon">{% include 'partials/icon.html' with name='village' %} Villages</h2>
+    <p>Population, casualties and access for every village.</p>
+</div>
+
+<div class="card">
+    <table>
+        <thead>
+            <tr>
+                <th>Village</th>
+                <th>District</th>
+                <th>Population</th>
+                <th>Injured</th>
+                <th>Children</th>
+                <th>Elderly</th>
+                <th>Road</th>
+                <th>Hospital</th>
+                <th>Disaster</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for village in villages %}
+            <tr>
+                <td>{{ village.village_name }}</td>
+                <td>{{ village.district }}</td>
+                <td>{{ village.population }}</td>
+                <td>{{ village.injured_people }}</td>
+                <td>{{ village.children }}</td>
+                <td>{{ village.elderly_people }}</td>
+                <td>{{ village.road_condition }}</td>
+                <td>{{ village.hospital_availability }}</td>
+                <td>{{ village.disaster|default:"—" }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="9" class="muted">No villages yet.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

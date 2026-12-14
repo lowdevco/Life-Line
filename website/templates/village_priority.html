@@ -1,144 +1,103 @@
+{% extends 'base.html' %}
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Village Priority | Life-Line</title>
+{% block title %}Village Priority{% endblock %}
+{% block page_title %}Village Priority{% endblock %}
 
-    <style>
-        body {
-            margin: 0;
-            padding: 30px;
-            font-family: Arial, sans-serif;
-            background: #f4f7fb;
-            color: #263445;
-        }
+{% block content %}
+<div class="page-heading">
+    <h2 class="inline-icon">{% include 'partials/icon.html' with name='chart' %} Village Priority</h2>
+    <p>A trained classifier predicts Low / Medium / High priority for each village from casualties, vulnerable population, road access, hospital access, image-assessed damage and disaster severity.</p>
+</div>
 
-        .container {
-            max-width: 1100px;
-            margin: auto;
-        }
-
-        h1 {
-            color: #183b56;
-        }
-
-        .summary {
-            display: flex;
-            gap: 15px;
-            flex-wrap: wrap;
-            margin: 25px 0;
-        }
-
-        .card {
-            flex: 1;
-            min-width: 180px;
-            background: white;
-            padding: 22px;
-            border-radius: 12px;
-            box-shadow: 0 3px 12px #00000010;
-        }
-
-        .card h2 {
-            margin: 0;
-            font-size: 30px;
-        }
-
-        .table-box {
-            background: white;
-            padding: 20px;
-            border-radius: 12px;
-            overflow-x: auto;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-        }
-
-        th, td {
-            padding: 13px;
-            border-bottom: 1px solid #e5e9ef;
-            text-align: left;
-        }
-
-        th {
-            background: #183b56;
-            color: white;
-        }
-
-        .High { color: #dc3545; font-weight: bold; }
-        .Medium { color: #e69b00; font-weight: bold; }
-        .Low { color: #198754; font-weight: bold; }
-
-        .back {
-            display: inline-block;
-            margin-bottom: 20px;
-            color: #183b56;
-            text-decoration: none;
-            font-weight: bold;
-        }
-
-        .error {
-            color: #dc3545;
-            padding: 15px;
-        }
-    </style>
-</head>
-
-<body>
-<div class="container">
-
-    <a href="{% url 'dashboard' %}" class="back">← Back to Dashboard</a>
-
-    <h1>AI Village Priority Prediction</h1>
-    <p>Village-wise disaster priority analysis</p>
-
-    {% if error %}
-        <p class="error">{{ error }}</p>
-    {% else %}
-
-    <div class="summary">
-        <div class="card">
-            <p>Total Villages</p>
-            <h2>{{ total_villages }}</h2>
-        </div>
+<div class="stats">
+    <div class="stat-card">
+        <h4>Villages Assessed</h4>
+        <div class="number">{{ total_villages }}</div>
     </div>
+    <div class="stat-card">
+        <h4>Predicted High Priority</h4>
+        <div class="number">{{ high_count }}</div>
+    </div>
+    <div class="stat-card">
+        <h4>Model Test Accuracy</h4>
+        <div class="number">{% widthratio model.test_accuracy 1 100 %}%</div>
+    </div>
+</div>
 
-    <div class="table-box">
-        <h2>Village Priority Results</h2>
+<div class="card">
+    <h3>Priority Ranking</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Rank</th>
+                <th>Village</th>
+                <th>Injured</th>
+                <th>Damage</th>
+                <th>Road Access</th>
+                <th>Hospital</th>
+                <th>Predicted</th>
+                <th>Low / Med / High</th>
+                <th>Urgency</th>
+                {% if not is_rescuer %}<th></th>{% endif %}
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in villages %}
+            <tr>
+                <td>{{ forloop.counter }}</td>
+                <td>{{ row.village.village_name }}</td>
+                <td>{{ row.village.injured_people }} / {{ row.village.population }}</td>
+                <td>
+                    {% if row.village.damage_level %}
+                        {{ row.village.get_damage_level_display }}
+                        <span class="badge {{ row.village.damage_source }}">{% if row.village.damage_source == 'model' %}AI{% else %}Manual{% endif %}</span>
+                    {% else %}
+                        <a href="{% url 'damage_prediction' %}?target=village:{{ row.village.id }}">Assess photo</a>
+                    {% endif %}
+                </td>
+                <td><span class="badge {{ row.access }}">{{ row.access }}</span></td>
+                <td>{{ row.village.hospital_availability }}</td>
+                <td><span class="badge {{ row.level }}">{{ row.level }}</span> {{ row.confidence }}%</td>
+                <td class="muted">{{ row.probabilities.Low }} / {{ row.probabilities.Medium }} / {{ row.probabilities.High }}</td>
+                <td>{{ row.score }}</td>
+                {% if not is_rescuer %}
+                <td><a class="btn small" href="{% url 'assign_task' %}?village={{ row.village.id }}">Assign</a></td>
+                {% endif %}
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="10" class="muted">No villages registered yet.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <p class="muted" style="margin-top: 12px;">Urgency = P(High) + ½ P(Medium), on a 0–100 scale. Villages without a damage assessment are treated as moderately damaged until a photo or manual entry is added.</p>
+</div>
 
+<div class="form-grid" style="grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));">
+    <div class="card">
+        <h3>What Drives a High Prediction</h3>
         <table>
-            <thead>
-                <tr>
-                    {% for key in villages.0.keys %}
-                        <th>{{ key }}</th>
-                    {% endfor %}
-                </tr>
-            </thead>
-
+            <thead><tr><th>Feature</th><th>Weight (High vs Low)</th></tr></thead>
             <tbody>
-                {% for village in villages %}
-                    <tr>
-                        {% for key, value in village.items %}
-                            {% if key == 'Predicted_Priority' %}
-                                <td class="{{ value }}">{{ value }}</td>
-                            {% else %}
-                                <td>{{ value }}</td>
-                            {% endif %}
-                        {% endfor %}
-                    </tr>
-                {% empty %}
-                    <tr>
-                        <td colspan="10">No village data available.</td>
-                    </tr>
+                {% for name, weight in drivers %}
+                <tr><td>{{ name }}</td><td>{{ weight }}</td></tr>
                 {% endfor %}
             </tbody>
         </table>
     </div>
 
-    {% endif %}
+    <div class="card">
+        <h3>Model Evaluation</h3>
+        <p class="muted" style="margin-bottom: 10px;">Multinomial logistic regression, trained {{ model.trained_on }} on {{ model.samples }} labelled scenarios (80/20 split).</p>
+        <table>
+            <thead><tr><th>True \ Predicted</th><th>Low</th><th>Medium</th><th>High</th></tr></thead>
+            <tbody>
+                {% for level, row in confusion %}
+                <tr><td>{{ level }}</td>{% for n in row %}<td>{{ n }}</td>{% endfor %}</tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
 </div>
-</body>
-</html>
+{% endblock %}

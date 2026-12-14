@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Life-Line | {% block title %}{% endblock %}</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+          integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+            integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        :root {
+            --primary: #142D4E;
+            --secondary: #2878B5;
+            --light-blue: #EAF3FA;
+            --background: #F4F7FB;
+            --white: #FFFFFF;
+            --text: #243B53;
+            --muted: #64748B;
+            --border: #E2E8F0;
+            --high: #B91C1C;
+            --high-bg: #FEE2E2;
+            --medium: #B45309;
+            --medium-bg: #FEF3C7;
+            --low: #15803D;
+            --low-bg: #DCFCE7;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+
+        body {
+            background: var(--background);
+            color: var(--text);
+        }
+
+        .sidebar {
+            width: 255px;
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            background: var(--primary);
+            color: var(--white);
+            padding: 25px 18px;
+            overflow-y: auto;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 21px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            padding: 8px 10px 24px;
+            border-bottom: 1px solid #36516F;
+        }
+
+        .logo .icon-svg {
+            width: 22px;
+            height: 22px;
+            color: #7CC4F2;
+            flex-shrink: 0;
+        }
+
+        .logo span {
+            color: #7CC4F2;
+        }
+
+        .menu-title {
+            color: #AFC4D9;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1.4px;
+            margin: 24px 10px 10px;
+        }
+
+        .sidebar a {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #EAF3FA;
+            text-decoration: none;
+            padding: 11px 12px;
+            border-radius: 8px;
+            margin-bottom: 5px;
+            font-size: 14px;
+            transition: background 0.15s, color 0.15s;
+        }
+
+        .icon-svg {
+            width: 17px;
+            height: 17px;
+            flex-shrink: 0;
+            vertical-align: middle;
+        }
+
+        .inline-icon {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: var(--secondary);
+            color: var(--white);
+        }
+
+        .sidebar a.logout {
+            color: #FCA5A5;
+            margin-top: 25px;
+        }
+
+        .sidebar a.logout:hover {
+            background: #FEE2E2;
+            color: #B91C1C;
+        }
+
+        .main {
+            margin-left: 255px;
+            min-height: 100vh;
+        }
+
+        .navbar {
+            height: 68px;
+            background: var(--white);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 32px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .navbar h3 {
+            font-size: 18px;
+            color: var(--primary);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .user-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 34px;
+            height: 34px;
+            background: var(--light-blue);
+            color: var(--secondary);
+            border-radius: 50%;
+        }
+
+        .container {
+            padding: 30px 35px;
+        }
+
+        .page-heading h2 {
+            font-size: 24px;
+            color: var(--primary);
+            margin-bottom: 6px;
+        }
+
+        .page-heading p {
+            color: var(--muted);
+            font-size: 14px;
+            margin-bottom: 25px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: var(--white);
+            padding: 20px 18px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+        }
+
+        .stat-card h4 {
+            color: var(--muted);
+            font-size: 13px;
+            font-weight: 500;
+            margin-bottom: 10px;
+        }
+
+        .stat-card .number {
+            color: var(--primary);
+            font-size: 28px;
+            font-weight: 700;
+        }
+
+        .card {
+            background: var(--white);
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            padding: 24px;
+            margin-bottom: 24px;
+            overflow-x: auto;
+        }
+
+        .card h3 {
+            color: var(--primary);
+            font-size: 18px;
+            margin-bottom: 16px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        th {
+            background: var(--light-blue);
+            color: var(--primary);
+            text-align: left;
+            padding: 12px;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .badge.High, .badge.Blocked, .badge.destroyed, .badge.major_damage {
+            background: var(--high-bg);
+            color: var(--high);
+        }
+
+        .badge.Medium, .badge.Restricted, .badge.minor_damage, .badge.In.Progress {
+            background: var(--medium-bg);
+            color: var(--medium);
+        }
+
+        .badge.Low, .badge.Open, .badge.no_damage, .badge.Completed {
+            background: var(--low-bg);
+            color: var(--low);
+        }
+
+        .badge.Pending {
+            background: var(--light-blue);
+            color: var(--secondary);
+        }
+
+        .muted {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .error {
+            background: var(--high-bg);
+            color: var(--high);
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            display: inline-block;
+            background: var(--secondary);
+            color: var(--white);
+            border: none;
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-size: 14px;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .btn:hover {
+            background: var(--primary);
+        }
+
+        .btn.small {
+            padding: 6px 12px;
+            font-size: 13px;
+        }
+
+        .btn.light {
+            background: var(--light-blue);
+            color: var(--secondary);
+        }
+
+        .btn.danger {
+            background: var(--high-bg);
+            color: var(--high);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+        }
+
+        .field label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .field input,
+        .field select,
+        .field textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: var(--white);
+            font-size: 14px;
+        }
+
+        .field.full {
+            grid-column: 1 / -1;
+        }
+
+        .inline-form {
+            display: inline-flex;
+            gap: 6px;
+            align-items: center;
+        }
+
+        .inline-form select {
+            padding: 6px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+        }
+
+        .route {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px;
+            font-size: 14px;
+        }
+
+        .route .stop {
+            background: var(--light-blue);
+            color: var(--primary);
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-weight: 600;
+        }
+
+        .route .leg {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .filters {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 18px;
+            flex-wrap: wrap;
+        }
+
+        .banner {
+            background: linear-gradient(120deg, #142D4E, #2878B5);
+            color: var(--white);
+            padding: 30px 32px;
+            border-radius: 16px;
+            margin-bottom: 25px;
+        }
+
+        .banner h2 {
+            font-size: 26px;
+            margin-bottom: 8px;
+        }
+
+        .banner p {
+            color: #EAF3FA;
+            font-size: 14px;
+            line-height: 1.6;
+            max-width: 760px;
+        }
+
+        .action-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 18px;
+        }
+
+        .action-card {
+            display: block;
+            background: var(--white);
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            text-decoration: none;
+            color: var(--text);
+            transition: border-color 0.15s, background 0.15s;
+        }
+
+        .action-card:hover {
+            border-color: var(--secondary);
+            background: #FAFCFF;
+        }
+
+        .action-card .icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 38px;
+            height: 38px;
+            border-radius: 8px;
+            background: var(--light-blue);
+            color: var(--secondary);
+            margin-bottom: 12px;
+        }
+
+        .action-card .icon .icon-svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        .action-card h3 {
+            font-size: 16px;
+            color: var(--primary);
+            margin-bottom: 6px;
+        }
+
+        .action-card p {
+            font-size: 13px;
+            color: var(--muted);
+            line-height: 1.5;
+        }
+
+        .action-card .stat-number {
+            color: var(--primary);
+            font-size: 28px;
+            font-weight: 700;
+            margin-top: 8px;
+        }
+
+        .card-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+
+        .card-head h3 {
+            margin-bottom: 0;
+        }
+
+        .card-head a {
+            font-size: 13px;
+            color: var(--secondary);
+            text-decoration: none;
+        }
+
+        .section-title {
+            font-size: 20px;
+            color: var(--primary);
+            margin: 30px 0 16px;
+        }
+
+        .toolbar {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 18px;
+        }
+
+        .actions {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .actions form {
+            display: inline;
+        }
+
+        @media (max-width: 640px) {
+            .sidebar {
+                position: static;
+                width: 100%;
+                height: auto;
+            }
+
+            .main {
+                margin-left: 0;
+            }
+
+            .container {
+                padding: 20px;
+            }
+
+            .navbar {
+                padding: 0 20px;
+            }
+        }
+
+        .map {
+            height: 420px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            z-index: 0;
+        }
+
+        .map.small {
+            height: 260px;
+        }
+
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            margin-top: 10px;
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .legend span::before {
+            content: '';
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 5px;
+            vertical-align: middle;
+            background: var(--dot);
+        }
+
+        .badge.model {
+            background: #EDE9FE;
+            color: #6D28D9;
+        }
+
+        .badge.manual {
+            background: var(--light-blue);
+            color: var(--secondary);
+        }
+
+        .notice {
+            background: var(--low-bg);
+            color: var(--low);
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+        }
+
+        .warning {
+            background: var(--medium-bg);
+            color: var(--medium);
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+        }
+
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-width: 360px;
+            width: calc(100% - 40px);
+        }
+
+        .toast {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 14px;
+            border-radius: 8px;
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-left: 4px solid var(--low);
+            color: var(--text);
+            font-size: 13px;
+            transition: opacity 0.2s, transform 0.2s;
+        }
+
+        .toast-error {
+            border-left-color: var(--high);
+        }
+
+        .toast-warning {
+            border-left-color: var(--medium);
+        }
+
+        .toast-icon {
+            display: inline-flex;
+            color: var(--low);
+        }
+
+        .toast-error .toast-icon {
+            color: var(--high);
+        }
+
+        .toast-warning .toast-icon {
+            color: var(--medium);
+        }
+
+        .toast-text {
+            flex: 1;
+            line-height: 1.4;
+        }
+
+        .toast-close {
+            background: none;
+            border: none;
+            color: var(--muted);
+            font-size: 18px;
+            line-height: 1;
+            cursor: pointer;
+            padding: 0 4px;
+        }
+
+        .toast-hide {
+            opacity: 0;
+            transform: translateY(-6px);
+        }
+
+        .confirm-overlay[hidden] {
+            display: none;
+        }
+
+        .confirm-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.45);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+            padding: 16px;
+        }
+
+        .confirm-dialog {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 22px;
+            max-width: 380px;
+            width: 100%;
+        }
+
+        .confirm-head {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+            color: var(--primary);
+        }
+
+        .confirm-icon {
+            display: inline-flex;
+            color: var(--high);
+        }
+
+        .confirm-dialog p {
+            font-size: 14px;
+            color: var(--muted);
+            margin-bottom: 18px;
+            line-height: 1.5;
+        }
+
+        .confirm-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+        }
+
+        {% block extra_css %}{% endblock %}
+    </style>
+</head>
+
+<body>
+
+    {% with current=request.resolver_match.url_name %}
+    <aside class="sidebar">
+
+        <div class="logo">{% include 'partials/icon.html' with name='shield' %}<span>LIFE<span>-LINE</span></span></div>
+
+        <div class="menu-title">MAIN MENU</div>
+
+        {% if is_rescuer %}
+            <a href="{% url 'rescue_dashboard' %}" {% if current == 'rescue_dashboard' %}class="active"{% endif %}>{% include 'partials/icon.html' with name='dashboard' %} Dashboard</a>
+
+            <div class="menu-title">RESCUE OPERATIONS</div>
+
+            <a href="{% url 'rescue_tasks' %}" {% if current == 'rescue_tasks' %}class="active"{% endif %}>{% include 'partials/icon.html' with name='tasks' %} My Tasks</a>
+            <a href="{% url 'rescue_disasters' %}" {% if current == 'rescue_disasters' %}class="active"{% endif %}>{% include 'partials/icon.html' with name='disaster' %} Disasters</a>
+            <a href="{% url 'rescue_villages' %}" {% if current == 'rescue_villages' %}class="active"{% endif %}>{% include 'partials/icon.html' with name='village' %} Villages</a>
+        {% else %}
+            <a href="{% url 'dashboard' %}" {% if current == 'dashboard' %}class="active"{% endif %}>{% include 'partials/icon.html' with name='dashboard' %} Dashboard</a>
+
+            <div class="menu-title">EMERGENCY RESPONSE</div>
+
+            <a href="{% url 'disasters' %}" {% if current == 'disasters' or current == 'disaster' %}class="active"{% endif %}>{% include 'partials/icon.html' with name='disaster' %} Disasters</a>
+            <a href="{% url 'assign_task' %}" {% if current == 'assign_task' %}class="active"{% endif %}>{% include 'partials/icon.html' with name='rescue' %} Assign Rescue Task</a>
+            <a href="{% url 'tasks' %}" {% if current == 'tasks' %}class="active"{% endif %}>{% include 'partials/icon.html' with name='tasks' %} Task Tracking</a>
+
+            <div class="menu-title">RECORDS</div>
+
+            <a href="{% url 'villages' %}" {% if current == 'villages' or current == 'village' or current == 'edit_village' %}class="active"{% endif %}>{% include 'partials/icon.html' with name='village' %} Villages</a>
+            <a href="{% url 'resources' %}" {% if current == 'resources' or current == 'resource' or current == 'edit_resource' %}class="active"{% endif %}>{% include 'partials/icon.html' with name='resource' %} Resources</a>
+            <a href="{% url 'hospital' %}" {% if current == 'hospital' %}class="active"{% endif %}>{% include 'partials/icon.html' with name='hospital' %} Hospitals</a>
+        {% endif %}
+
+        <div class="menu-title">AI & ANALYTICS</div>
+
+        <a href="{% url 'damage_prediction' %}" {% if current == 'damage_prediction' %}class="active"{% endif %}>{% include 'partials/icon.html' with name='brain' %} Damage Assessment</a>
+        <a href="{% url 'road_accessibility' %}" {% if current == 'road_accessibility' %}class="active"{% endif %}>{% include 'partials/icon.html' with name='road' %} Road Accessibility</a>
+        <a href="{% url 'village_priority' %}" {% if current == 'village_priority' %}class="active"{% endif %}>{% include 'partials/icon.html' with name='chart' %} Village Priority</a>
+        <a href="{% url 'route_optimization' %}" {% if current == 'route_optimization' %}class="active"{% endif %}>{% include 'partials/icon.html' with name='route' %} Route Optimization</a>
+
+        <div class="menu-title">ACCOUNT</div>
+
+        <a href="{% url 'logout' %}" class="logout">{% include 'partials/icon.html' with name='logout' %} Logout</a>
+
+    </aside>
+    {% endwith %}
+
+    <main class="main">
+
+        <nav class="navbar">
+            <h3>{% block page_title %}{% endblock %}</h3>
+            <div class="user-info">
+                <span class="user-icon">{% include 'partials/icon.html' with name='user' %}</span>
+                <span>{{ request.user.first_name|default:request.user.username }}</span>
+            </div>
+        </nav>
+
+        <div class="container">
+            {% block content %}{% endblock %}
+        </div>
+
+    </main>
+
+    <script>
+        (function () {
+            if (!window.L) {
+                document.querySelectorAll('[data-map]').forEach(function (el) {
+                    el.textContent = 'Map unavailable: no internet connection.';
+                });
+                return;
+            }
+            function esc(text) {
+                var div = document.createElement('div');
+                div.textContent = text == null ? '' : String(text);
+                return div.innerHTML;
+            }
+            var roadColor = {Open: '#15803D', Restricted: '#D97706', Blocked: '#B91C1C'};
+            var levelColor = {High: '#B91C1C', Medium: '#D97706', Low: '#15803D'};
+
+            document.querySelectorAll('[data-map]').forEach(function (el) {
+                var data = JSON.parse(document.getElementById(el.dataset.map).textContent);
+                var map = L.map(el, {scrollWheelZoom: false});
+                L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+                    maxZoom: 19,
+                    attribution: 'Tiles &copy; Esri'
+                }).addTo(map);
+
+                data.roads.forEach(function (road) {
+                    L.polyline(road.path, {
+                        color: roadColor[road.condition],
+                        weight: 4,
+                        opacity: 0.85,
+                        dashArray: road.condition === 'Blocked' ? '6 8' : null
+                    }).bindTooltip(esc(road.label)).addTo(map);
+                });
+
+                if (data.route.length > 1) {
+                    L.polyline(data.route, {color: '#2563EB', weight: 9, opacity: 0.55}).addTo(map);
+                }
+
+                var points = [];
+                data.villages.forEach(function (v) {
+                    points.push(v.at);
+                    var tags = (v.hospital ? ' [Hospital]' : '') + (v.depot ? ' [Depot]' : '');
+                    L.circleMarker(v.at, {
+                        radius: 9,
+                        color: '#FFFFFF',
+                        weight: 2,
+                        fillColor: levelColor[v.level] || '#2878B5',
+                        fillOpacity: 1
+                    }).bindPopup(
+                        '<strong>' + esc(v.name) + '</strong>' + tags +
+                        (v.level ? '<br>Priority: ' + esc(v.level) + ' (' + esc(v.score) + ')' : '') +
+                        '<br>Injured: ' + esc(v.injured) +
+                        '<br>Damage: ' + esc(v.damage)
+                    ).bindTooltip(esc(v.name) + tags).addTo(map);
+                });
+
+                if (data.route.length > 1) {
+                    map.fitBounds(data.route, {padding: [40, 40]});
+                } else if (points.length) {
+                    map.fitBounds(points, {padding: [30, 30]});
+                } else {
+                    map.setView([11.4, 76.7], 10);
+                }
+            });
+        })();
+    </script>
+
+    {% include 'partials/toast.html' %}
+    <script>
+        if (window.lucide) {
+            window.lucide.createIcons();
+        }
+    </script>
+
+</body>
+
+</html>

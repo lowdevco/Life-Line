@@ -1,373 +1,104 @@
+{% extends 'base.html' %}
 
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Assign Rescue Task - Life-Line</title>
+{% block title %}Assign Rescue Task{% endblock %}
+{% block page_title %}Assign Rescue Task{% endblock %}
 
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: Arial, sans-serif;
-        }
+{% block content %}
+<div class="page-heading">
+    <h2 class="inline-icon">{% include 'partials/icon.html' with name='rescue' %} Assign Rescue Task</h2>
+    <p>Send a rescuer to a village. Supplies are taken from stock and the route is planned from the start point.</p>
+</div>
 
-        body {
-            background: #F4F7FB;
-            color: #243B53;
-        }
+<div class="card">
+    {% if error %}
+        <p class="error">{{ error }}</p>
+    {% endif %}
 
-        :root {
-            --primary: #142D4E;
-            --secondary: #2878B5;
-            --light-blue: #EAF3FA;
-            --background: #F4F7FB;
-            --white: #FFFFFF;
-            --text: #243B53;
-            --muted: #64748B;
-            --border: #E2E8F0;
-        }
+    {% if not rescuers %}
+        <p class="error">No rescuers are registered yet. Rescuers join by signing up.</p>
+    {% endif %}
 
-        /* Sidebar */
-        .sidebar {
-            width: 255px;
-            height: 100vh;
-            position: fixed;
-            top: 0;
-            left: 0;
-            background: var(--primary);
-            padding: 25px 18px;
-            color: white;
-            overflow-y: auto;
-        }
+    <form method="POST" action="{% url 'assign_task' %}">
+        {% csrf_token %}
 
-        .logo {
-            font-size: 23px;
-            font-weight: bold;
-            padding: 0 10px 25px;
-            border-bottom: 1px solid rgba(255,255,255,0.15);
-            margin-bottom: 25px;
-        }
+        <div class="form-grid">
 
-        .logo span {
-            color: #63B3ED;
-        }
-
-        .menu-title {
-            font-size: 11px;
-            color: #A9BED3;
-            font-weight: bold;
-            margin: 22px 10px 12px;
-            letter-spacing: 1px;
-        }
-
-        .menu a {
-            display: block;
-            color: #DCE8F3;
-            text-decoration: none;
-            padding: 12px 13px;
-            margin: 5px 0;
-            border-radius: 7px;
-            font-size: 14px;
-            transition: 0.3s;
-        }
-
-        .menu a:hover,
-        .menu a.active {
-            background: var(--secondary);
-            color: white;
-        }
-
-        .menu a.logout {
-            color: #FFB4B4;
-        }
-
-        /* Main area */
-        .main {
-            margin-left: 255px;
-            min-height: 100vh;
-        }
-
-        .navbar {
-            height: 75px;
-            background: white;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 0 35px;
-            border-bottom: 1px solid var(--border);
-        }
-
-        .navbar h3 {
-            color: var(--primary);
-            font-size: 19px;
-        }
-
-        .admin-info {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            font-size: 14px;
-            color: var(--text);
-        }
-
-        .admin-icon {
-            width: 38px;
-            height: 38px;
-            background: var(--light-blue);
-            color: var(--secondary);
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: bold;
-        }
-
-        .container {
-            padding: 30px 35px;
-        }
-
-        /* Page heading */
-        .page-heading {
-            background: linear-gradient(120deg, #142D4E, #2878B5);
-            color: white;
-            padding: 25px 30px;
-            border-radius: 12px;
-            margin-bottom: 25px;
-        }
-
-        .page-heading h2 {
-            font-size: 23px;
-            margin-bottom: 8px;
-        }
-
-        .page-heading p {
-            font-size: 14px;
-            color: #EAF3FA;
-        }
-
-        /* Form card */
-        .form-card {
-            background: white;
-            padding: 30px;
-            border-radius: 12px;
-            box-shadow: 0 3px 12px rgba(20,45,78,0.06);
-            border: 1px solid var(--border);
-            max-width: 750px;
-        }
-
-        .form-card h3 {
-            color: var(--primary);
-            margin-bottom: 8px;
-            font-size: 19px;
-        }
-
-        .form-description {
-            color: var(--muted);
-            font-size: 13px;
-            margin-bottom: 22px;
-        }
-
-        label {
-            display: block;
-            margin-top: 18px;
-            margin-bottom: 7px;
-            font-size: 14px;
-            font-weight: bold;
-            color: var(--text);
-        }
-
-        input,
-        select,
-        textarea {
-            width: 100%;
-            padding: 12px;
-            border: 1px solid var(--border);
-            border-radius: 7px;
-            font-size: 14px;
-            color: var(--text);
-            background: white;
-            outline: none;
-        }
-
-        input:focus,
-        select:focus,
-        textarea:focus {
-            border-color: var(--secondary);
-            box-shadow: 0 0 0 3px rgba(40,120,181,0.10);
-        }
-
-        textarea {
-            resize: vertical;
-        }
-
-        button {
-            width: 100%;
-            padding: 13px;
-            margin-top: 25px;
-            background: var(--secondary);
-            color: white;
-            border: none;
-            border-radius: 7px;
-            cursor: pointer;
-            font-size: 15px;
-            font-weight: bold;
-            transition: 0.3s;
-        }
-
-        button:hover {
-            background: var(--primary);
-        }
-
-        .back {
-            display: inline-block;
-            margin-top: 20px;
-            color: var(--secondary);
-            text-decoration: none;
-            font-size: 14px;
-            font-weight: bold;
-        }
-
-        .back:hover {
-            text-decoration: underline;
-        }
-
-        @media (max-width: 900px) {
-            .sidebar {
-                width: 220px;
-            }
-
-            .main {
-                margin-left: 220px;
-            }
-        }
-
-        @media (max-width: 650px) {
-            .sidebar {
-                position: relative;
-                width: 100%;
-                height: auto;
-            }
-
-            .main {
-                margin-left: 0;
-            }
-
-            .navbar {
-                padding: 0 20px;
-            }
-
-            .container {
-                padding: 20px;
-            }
-
-            .form-card {
-                padding: 20px;
-            }
-        }
-    </style>
-</head>
-
-<body>
-
-    <!-- Sidebar -->
-    <div class="sidebar">
-
-        <div class="logo">
-            🚨 LIFE<span>-LINE</span>
-        </div>
-
-        <div class="menu">
-
-            <div class="menu-title">MAIN MENU</div>
-
-            <a href="/dashboard">📊 Dashboard</a>
-
-            <div class="menu-title">SYSTEM MODULES</div>
-
-            <a href="/disaster">🌪️ Disaster Management</a>
-            <a href="/village">🏘️ Village Management</a>
-            <a href="/villages">📋 View Villages</a>
-            <a href="/hospital">🏥 Hospital Management</a>
-            <a href="/resource">📦 Resource Management</a>
-            <a href="/resources">📋 View Resources</a>
-            <a href="/assign-task" class="active">🚑 Assign Rescue Task</a>
-
-            <div class="menu-title">ACCOUNT</div>
-
-            <a href="/logout" class="logout">🚪 Logout</a>
-
-        </div>
-    </div>
-
-    <!-- Main Content -->
-    <div class="main">
-
-        <div class="navbar">
-            <h3>Assign Rescue Task</h3>
-
-            <div class="admin-info">
-                <div class="admin-icon">A</div>
-                <span>Administrator</span>
-            </div>
-        </div>
-
-        <div class="container">
-
-            <div class="page-heading">
-                <h2>🚑 Assign Rescue Task</h2>
-                <p>Assign rescue operations to the rescue team and set task priority.</p>
+            <div class="field">
+                <label for="village">Village needing help</label>
+                <select id="village" name="village" required>
+                    <option value="">Select village</option>
+                    {% for v in villages %}
+                        <option value="{{ v.id }}" {% if form.village == v.id|stringformat:'s' %}selected{% endif %}>{{ v.village_name }} ({{ v.district }})</option>
+                    {% endfor %}
+                </select>
             </div>
 
-            <div class="form-card">
+            <div class="field">
+                <label for="disaster">Disaster</label>
+                <select id="disaster" name="disaster">
+                    <option value="">Not linked</option>
+                    {% for d in disasters %}
+                        <option value="{{ d.id }}" {% if form.disaster == d.id|stringformat:'s' %}selected{% endif %}>{{ d.disaster_type }} – {{ d.location }} ({{ d.date }})</option>
+                    {% endfor %}
+                </select>
+            </div>
 
-                <h3>Rescue Task Details</h3>
-                <p class="form-description">
-                    Enter the village and task information to assign a rescue operation.
-                </p>
+            <div class="field">
+                <label for="assigned_to">Assign to rescuer</label>
+                <select id="assigned_to" name="assigned_to" required>
+                    <option value="">Select rescuer</option>
+                    {% for r in rescuers %}
+                        <option value="{{ r.id }}" {% if form.assigned_to == r.id|stringformat:'s' %}selected{% endif %}>{{ r.get_full_name|default:r.username }}</option>
+                    {% endfor %}
+                </select>
+            </div>
 
-                <form method="POST" action="{% url 'assign_task' %}">
-                    {% csrf_token %}
+            <div class="field">
+                <label for="priority">Priority</label>
+                <select id="priority" name="priority">
+                    <option value="">Use AI priority</option>
+                    <option value="High" {% if form.priority == 'High' %}selected{% endif %}>High</option>
+                    <option value="Medium" {% if form.priority == 'Medium' %}selected{% endif %}>Medium</option>
+                    <option value="Low" {% if form.priority == 'Low' %}selected{% endif %}>Low</option>
+                </select>
+            </div>
 
-                    <label>Village Name</label>
-                    <input
-                        type="text"
-                        name="village_name"
-                        placeholder="Enter village name"
-                        required
-                    >
+            <div class="field">
+                <label for="resource">Supplies to send</label>
+                <select id="resource" name="resource">
+                    <option value="">None</option>
+                    {% for res in resources %}
+                        <option value="{{ res.id }}" {% if form.resource == res.id|stringformat:'s' %}selected{% endif %}>{{ res.resource_name }} – {{ res.quantity }} at {{ res.village|default:res.location }}</option>
+                    {% endfor %}
+                </select>
+            </div>
 
-                    <label>Task Description</label>
-                    <textarea
-                        name="task_description"
-                        rows="4"
-                        placeholder="Describe the rescue task"
-                        required
-                    ></textarea>
+            <div class="field">
+                <label for="resource_quantity">Quantity</label>
+                <input type="number" id="resource_quantity" name="resource_quantity" min="0" value="{{ form.resource_quantity|default:'' }}">
+            </div>
 
-                    <label>Priority</label>
-                    <select name="priority" required>
-                        <option value="">Select Priority</option>
-                        <option value="High">High</option>
-                        <option value="Medium">Medium</option>
-                        <option value="Low">Low</option>
-                    </select>
+            <div class="field">
+                <label for="start_village">Start from</label>
+                <select id="start_village" name="start_village">
+                    <option value="">Where the supplies are stored</option>
+                    {% for v in villages %}
+                        <option value="{{ v.id }}" {% if form.start_village == v.id|stringformat:'s' %}selected{% endif %}>{{ v.village_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
 
-                    <label>Assign Rescue Team</label>
-                    <select name="assigned_team" required>
-                        <option value="rescue">Rescue Team</option>
-                    </select>
-
-                    <button type="submit">Assign Task</button>
-
-                </form>
-
-                <a class="back" href="/dashboard">← Back to Dashboard</a>
-
+            <div class="field full">
+                <label for="task_description">Task</label>
+                <textarea id="task_description" name="task_description" rows="4" required placeholder="What should the team do?">{{ form.task_description|default:'' }}</textarea>
             </div>
 
         </div>
-    </div>
 
-</body>
-</html>
+        <p style="margin-top: 18px;">
+            <button type="submit" class="btn">Assign Task</button>
+            <a href="{% url 'tasks' %}" class="btn light">View all tasks</a>
+        </p>
+    </form>
+</div>
+{% endblock %}

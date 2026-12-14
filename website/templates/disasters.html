@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+
+{% block title %}Disasters{% endblock %}
+{% block page_title %}Disasters{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+    <h2 class="inline-icon">{% include 'partials/icon.html' with name='disaster' %} Disasters</h2>
+    <p>Reported disasters, the villages they affect and the rescue work still open.</p>
+</div>
+
+<p style="margin-bottom: 18px;">
+    <a href="{% url 'disaster' %}" class="btn">+ Report Disaster</a>
+    <a href="{% url 'village' %}" class="btn light">+ Add Affected Village</a>
+</p>
+
+<div class="card">
+    <table>
+        <thead>
+            <tr>
+                <th>Disaster</th>
+                <th>Date</th>
+                <th>Location</th>
+                <th>Severity</th>
+                <th>Image Assessment</th>
+                <th>Villages</th>
+                <th>Open Tasks</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for d in disasters %}
+            <tr>
+                <td>{{ d.disaster_type }}</td>
+                <td>{{ d.date }}</td>
+                <td>{{ d.location }}</td>
+                <td>{{ d.severity }}</td>
+                <td>{% if d.predicted_damage %}<span class="badge {{ d.predicted_damage }}">{{ d.predicted_damage }}</span> {{ d.damage_confidence }}%{% else %}<a href="{% url 'damage_prediction' %}">Assess</a>{% endif %}</td>
+                <td>{{ d.village_count }}</td>
+                <td>{{ d.open_tasks }}</td>
+                <td><a href="{% url 'assign_task' %}?disaster={{ d.id }}" class="btn small">Assign Task</a></td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="8" class="muted">No disasters reported.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

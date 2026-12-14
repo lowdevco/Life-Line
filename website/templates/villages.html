@@ -1,287 +1,58 @@
+{% extends 'base.html' %}
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>View Villages - Life-Line</title>
+{% block title %}Villages{% endblock %}
+{% block page_title %}Villages{% endblock %}
 
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+{% block content %}
+<div class="page-heading">
+    <h2 class="inline-icon">{% include 'partials/icon.html' with name='village' %} Villages</h2>
+    <p>All registered villages and the disaster affecting them.</p>
+</div>
 
-        body {
-            font-family: Arial, sans-serif;
-            background: #F4F7FB;
-            color: #243B53;
-        }
+<div class="toolbar">
+    <a href="{% url 'village' %}" class="btn">+ Add Village</a>
+    <a href="{% url 'road_accessibility' %}" class="btn light">Manage Roads</a>
+</div>
 
-        .sidebar {
-            width: 255px;
-            height: 100vh;
-            background: #142D4E;
-            position: fixed;
-            top: 0;
-            left: 0;
-            padding: 25px 18px;
-            color: white;
-        }
-        
-
-        .logo h2 {
-            font-size: 25px;
-        }
-
-        .logo span {
-            color: #7CC4F2;
-        }
-
-        .menu {
-            margin-top: 20px;
-        }
-
-        .menu-title {
-            color: #AFC4D9;
-            font-size: 11px;
-            font-weight: bold;
-            margin: 25px 12px 10px;
-        }
-
-        .menu a {
-            display: block;
-            color: #EAF3FA;
-            text-decoration: none;
-            padding: 13px 12px;
-            margin-bottom: 5px;
-            border-radius: 8px;
-            font-size: 14px;
-        }
-
-        .menu a:hover,
-        .menu a.active {
-            background: #2878B5;
-        }
-
-        .main {
-            margin-left: 255px;
-            padding: 30px 40px;
-        }
-
-        .topbar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 35px;
-        }
-
-        .topbar h1 {
-            color: #142D4E;
-            font-size: 25px;
-        }
-
-        .admin {
-            background: white;
-            padding: 11px 18px;
-            border-radius: 8px;
-            color: #2878B5;
-            font-weight: bold;
-        }
-
-        .page-intro {
-            margin-bottom: 25px;
-        }
-
-        .page-intro h2 {
-            color: #142D4E;
-            margin-bottom: 8px;
-        }
-
-        .page-intro p {
-            color: #64748B;
-            font-size: 14px;
-        }
-
-        .table-card {
-            background: white;
-            padding: 25px;
-            border-radius: 12px;
-            border: 1px solid #E2E8F0;
-            box-shadow: 0 3px 15px rgba(20,45,78,0.07);
-            overflow-x: auto;
-        }
-
-        .table-title {
-            color: #142D4E;
-            margin-bottom: 20px;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            min-width: 900px;
-        }
-
-        th {
-            background: #142D4E;
-            color: white;
-            padding: 14px;
-            text-align: left;
-            font-size: 13px;
-        }
-
-        td {
-            padding: 14px;
-            border-bottom: 1px solid #E2E8F0;
-            font-size: 13px;
-        }
-
-        tr:hover {
-            background: #F4F7FB;
-        }
-
-        .empty {
-            text-align: center;
-            padding: 30px;
-            color: #64748B;
-        }
-
-        .add-btn {
-            display: inline-block;
-            background: #2878B5;
-            color: white;
-            padding: 12px 20px;
-            border-radius: 7px;
-            text-decoration: none;
-            margin-top: 22px;
-            font-size: 14px;
-            font-weight: bold;
-        }
-
-        .add-btn:hover {
-            background: #195D91;
-        }
-
-        @media(max-width: 650px) {
-            .sidebar {
-                position: relative;
-                width: 100%;
-                height: auto;
-            }
-
-            .main {
-                margin-left: 0;
-                padding: 20px 15px;
-            }
-        }
-    </style>
-</head>
-
-<body>
-
-    <aside class="sidebar">
-
-        <div class="logo">
-            <h2>🚨 LIFE<span>-LINE</span></h2>
-        </div>
-
-        <nav class="menu">
-
-            <p class="menu-title">MAIN MENU</p>
-            <a href="{% url 'dashboard' %}">▦ Dashboard</a>
-
-            <p class="menu-title">SYSTEM MODULES</p>
-            <a href="{% url 'disaster' %}">🌪️ Disaster Management</a>
-            <a href="{% url 'village' %}">🏘️ Village Management</a>
-            <a href="{% url 'villages' %}" class="active">📍 View Villages</a>
-            <a href="{% url 'hospital' %}">🏥 Hospital Management</a>
-            <a href="{% url 'resource' %}">📦 Resource Management</a>
-            <a href="{% url 'resources' %}">📋 View Resources</a>
-            <a href="{% url 'assign_task' %}">🚑 Assign Rescue Task</a>
-
-            <p class="menu-title">ACCOUNT</p>
-            <a href="{% url 'logout' %}">↪ Logout</a>
-
-        </nav>
-
-    </aside>
-
-    <main class="main">
-
-        <div class="topbar">
-            <h1>View Villages</h1>
-            <div class="admin">Administrator</div>
-        </div>
-
-        <div class="page-intro">
-            <h2>Registered Village Details</h2>
-            <p>
-                View all village information registered in the
-                Life-Line disaster relief system.
-            </p>
-        </div>
-
-        <div class="table-card">
-
-            <h3 class="table-title">Village Information</h3>
-
-            <table>
-
-                <thead>
-                    <tr>
-                        <th>Village Name</th>
-                        <th>District</th>
-                        <th>Population</th>
-                        <th>Injured People</th>
-                        <th>Children</th>
-                        <th>Elderly People</th>
-                        <th>Road Condition</th>
-                        <th>Hospital</th>
-                        <th>Available Resources</th>
-                        <th>Action</th>
-                    </tr>
-                </thead>
-
-                <tbody>
-
-                    {% for village in villages %}
-
-                    <tr>
-                        <td>{{ village.village_name }}</td>
-                        <td>{{ village.district }}</td>
-                        <td>{{ village.population }}</td>
-                        <td>{{ village.injured_people }}</td>
-                        <td>{{ village.children }}</td>
-                        <td>{{ village.elderly_people }}</td>
-                        <td>{{ village.road_condition }}</td>
-                        <td>{{ village.hospital_availability }}</td>
-                        <td>{{ village.available_resources|default:"Not specified" }}</td>
-                        <td><a href="{% url 'edit_village' village.id %}">Edit</a></td>
-                    </tr>
-
-                    {% empty %}
-
-                    <tr>
-                        <td colspan="10" class="empty">
-                            No village details found. Please add village details first.
-                        </td>
-                    </tr>
-
-                    {% endfor %}
-
-                </tbody>
-
-            </table>
-
-        </div>
-
-        <a href="{% url 'village' %}" class="add-btn">
-            + Add New Village
-        </a>
-
-    </main>
-
-</body>
-</html>
+<div class="card">
+    <table>
+        <thead>
+            <tr>
+                <th>Village</th>
+                <th>District</th>
+                <th>Population</th>
+                <th>Injured</th>
+                <th>Children</th>
+                <th>Elderly</th>
+                <th>Road</th>
+                <th>Hospital</th>
+                <th>Disaster</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for village in villages %}
+            <tr>
+                <td>{{ village.village_name }}</td>
+                <td>{{ village.district }}</td>
+                <td>{{ village.population }}</td>
+                <td>{{ village.injured_people }}</td>
+                <td>{{ village.children }}</td>
+                <td>{{ village.elderly_people }}</td>
+                <td>{{ village.road_condition }}</td>
+                <td>{{ village.hospital_availability }}</td>
+                <td>{{ village.disaster|default:"—" }}</td>
+                <td class="actions">
+                    <a href="{% url 'edit_village' village.id %}" class="btn small light">Edit</a>
+                    <a href="{% url 'assign_task' %}?village={{ village.id }}" class="btn small">Assign Task</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="10" class="muted">No villages yet.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

@@ -1,0 +1,94 @@
+{% if show_tasks %}
+<h2 class="section-title">{% if is_rescuer %}My Rescue Tasks{% else %}Rescue Tasks{% endif %}</h2>
+
+{% url 'rescue_tasks' as rescuer_tasks_url %}
+{% url 'tasks' as admin_tasks_url %}
+<div class="action-grid" style="margin-bottom: 10px;">
+    <a href="{% if is_rescuer %}{{ rescuer_tasks_url }}{% else %}{{ admin_tasks_url }}?status=Pending{% endif %}" class="action-card">
+        <p class="inline-icon">{% include 'partials/icon.html' with name='clock' %} Pending</p>
+        <div class="stat-number">{{ tasks_pending }}</div>
+    </a>
+    <a href="{% if is_rescuer %}{{ rescuer_tasks_url }}{% else %}{{ admin_tasks_url }}?status=In%20Progress{% endif %}" class="action-card">
+        <p class="inline-icon">{% include 'partials/icon.html' with name='rescue' %} In Progress</p>
+        <div class="stat-number">{{ tasks_in_progress }}</div>
+    </a>
+    <a href="{% if is_rescuer %}{{ rescuer_tasks_url }}{% else %}{{ admin_tasks_url }}?status=Completed{% endif %}" class="action-card">
+        <p class="inline-icon">{% include 'partials/icon.html' with name='check' %} Completed</p>
+        <div class="stat-number">{{ tasks_completed }}</div>
+    </a>
+</div>
+{% endif %}
+
+<h2 class="section-title">AI Insights</h2>
+
+<div class="action-grid" style="margin-bottom: 18px;">
+    <a href="{% url 'village_priority' %}" class="action-card">
+        <p class="inline-icon">{% include 'partials/icon.html' with name='chart' %} High-Priority Villages</p>
+        <div class="stat-number">{{ high_priority_count }}</div>
+    </a>
+    <a href="{% url 'road_accessibility' %}" class="action-card">
+        <p class="inline-icon">{% include 'partials/icon.html' with name='ban' %} Blocked Roads</p>
+        <div class="stat-number">{{ blocked_roads }}</div>
+    </a>
+    <a href="{% url 'road_accessibility' %}" class="action-card">
+        <p class="inline-icon">{% include 'partials/icon.html' with name='warning' %} Restricted Roads</p>
+        <div class="stat-number">{{ restricted_roads }}</div>
+    </a>
+    <a href="{% url 'damage_prediction' %}" class="action-card">
+        <p class="inline-icon">{% include 'partials/icon.html' with name='brain' %} Villages Damage-Assessed</p>
+        <div class="stat-number">{{ assessment_count }}</div>
+    </a>
+</div>
+
+<div class="card">
+    <div class="card-head">
+        <h3>Operations Map</h3>
+        <a href="{% url 'route_optimization' %}">Plan a route →</a>
+    </div>
+    {% include 'map.html' with map_id='ops-map' %}
+</div>
+
+<div class="form-grid" style="grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));">
+
+    <div class="card">
+        <div class="card-head">
+            <h3>Top Priority Villages</h3>
+            <a href="{% url 'route_optimization' %}">Dispatch plan →</a>
+        </div>
+        {% if top_priorities %}
+        <table>
+            {% for row in top_priorities %}
+            <tr>
+                <td>{{ forloop.counter }}. {{ row.village.village_name }}</td>
+                <td>{{ row.village.injured_people }} injured</td>
+                <td>{{ row.confidence }}%</td>
+                <td><span class="badge {{ row.level }}">{{ row.level }}</span></td>
+            </tr>
+            {% endfor %}
+        </table>
+        {% else %}
+        <p class="muted">No villages registered yet.</p>
+        {% endif %}
+    </div>
+
+    <div class="card">
+        <div class="card-head">
+            <h3>Village Damage Assessments</h3>
+            <a href="{% url 'damage_prediction' %}">New assessment →</a>
+        </div>
+        {% if recent_assessments %}
+        <table>
+            {% for village in recent_assessments %}
+            <tr>
+                <td>{{ village.village_name }}</td>
+                <td><span class="badge {{ village.damage_level }}">{{ village.get_damage_level_display }}</span></td>
+                <td>{% if village.damage_source == 'model' %}<span class="badge model">AI {{ village.damage_confidence }}%</span>{% else %}<span class="badge manual">Manual</span>{% endif %}</td>
+            </tr>
+            {% endfor %}
+        </table>
+        {% else %}
+        <p class="muted">No images assessed yet.</p>
+        {% endif %}
+    </div>
+
+</div>

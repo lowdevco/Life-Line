@@ -1,89 +1,106 @@
+{% extends 'base.html' %}
 
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Damage Prediction</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background: #f4f4f4;
-            text-align: center;
-            padding: 40px;
+{% block title %}Damage Assessment{% endblock %}
+{% block page_title %}Damage Assessment{% endblock %}
+
+{% block extra_css %}
+        .bar {
+            height: 8px;
+            background: var(--light-blue);
+            border-radius: 999px;
+            overflow: hidden;
+            margin-top: 4px;
         }
 
-        .container {
-            background: white;
-            padding: 30px;
-            max-width: 600px;
-            margin: auto;
-            border-radius: 10px;
+        .bar span {
+            display: block;
+            height: 100%;
+            background: var(--secondary);
         }
 
-        button {
-            background: #007bff;
-            color: white;
-            padding: 12px 25px;
-            border: none;
-            border-radius: 5px;
-            cursor: pointer;
+        .prob {
+            margin-bottom: 12px;
+            max-width: 460px;
         }
+{% endblock %}
 
-        .result {
-            margin-top: 20px;
-            padding: 15px;
-            background: #e8f5e9;
-            border-radius: 8px;
-        }
+{% block content %}
+<div class="page-heading">
+    <h2 class="inline-icon">{% include 'partials/icon.html' with name='brain' %} Damage Assessment</h2>
+    <p>Upload a field photo. The CNN classifies the damage and the result updates the village's priority or the road's condition used for routing.</p>
+</div>
 
-        .error {
-            color: red;
-        }
-    </style>
-</head>
+{% if applied %}
+    <p class="notice inline-icon">{% include 'partials/icon.html' with name='check' %} {{ applied }}</p>
+{% endif %}
 
-<body>
-
-<div class="container">
-
-    <h1>Disaster Damage Prediction</h1>
-
-    <p>Upload a disaster affected area image</p>
-
-    <form method="POST" enctype="multipart/form-data">
-        {% csrf_token %}
-
-        <input type="file" name="image" accept="image/*" required>
-
-        <br><br>
-
-        <button type="submit">Predict Damage</button>
-    </form>
+<div class="card">
+    <h3>Upload Field Photo</h3>
 
     {% if error %}
         <p class="error">{{ error }}</p>
     {% endif %}
 
-    {% if result %}
-        <div class="result">
-            <h2>Prediction Result</h2>
+    <form method="POST" enctype="multipart/form-data" class="form-grid">
+        {% csrf_token %}
 
-            <h3>{{ result }}</h3>
+        <div class="field">
+            <label for="image">Photo of the affected area</label>
+            <input type="file" id="image" name="image" accept="image/*" required>
+        </div>
 
-            <p>Confidence: {{ confidence }}%</p>
+        <div class="field">
+            <label for="target">What does the photo show?</label>
+            <select id="target" name="target">
+                <option value="">Just classify, don't save</option>
+                <optgroup label="Village (sets damage level → priority)">
+                    {% for v in villages %}
+                        <option value="village:{{ v.id }}" {% if target_kind == 'village' and target_id == v.id %}selected{% endif %}>{{ v.village_name }}</option>
+                    {% endfor %}
+                </optgroup>
+                <optgroup label="Road (sets condition → routing)">
+                    {% for r in roads %}
+                        <option value="road:{{ r.id }}" {% if target_kind == 'road' and target_id == r.id %}selected{% endif %}>{{ r.from_village }} – {{ r.to_village }}</option>
+                    {% endfor %}
+                </optgroup>
+                <optgroup label="Disaster (record only)">
+                    {% for d in disasters %}
+                        <option value="disaster:{{ d.id }}" {% if target_kind == 'disaster' and target_id == d.id %}selected{% endif %}>{{ d.disaster_type }} – {{ d.location }}</option>
+                    {% endfor %}
+                </optgroup>
+            </select>
+        </div>
 
-            <h3>Class Probabilities</h3>
+        <div style="align-self: end;"><button type="submit" class="btn">Assess Damage</button></div>
+    </form>
+</div>
 
-            {% for class_name, probability in probabilities.items %}
-                <p>{{ class_name }} : {{ probability }}%</p>
-            {% endfor %}
+{% if result %}
+<div class="card">
+    <h3>Prediction: <span class="badge {{ result }}">{{ result }}</span> {{ confidence }}%</h3>
+
+    {% if needs_review %}
+        <div class="warning">
+            Confidence is below {{ threshold }}%, so the result was not applied automatically.
+            Check the photo, then confirm or enter the damage level manually.
+            <form method="POST" style="margin-top: 10px;">
+                {% csrf_token %}
+                <input type="hidden" name="target" value="{{ target }}">
+                <input type="hidden" name="confidence" value="{{ confidence }}">
+                <input type="hidden" name="confirm_result" value="{{ result }}">
+                <button type="submit" class="btn small">Confirm {{ result }}</button>
+            </form>
         </div>
     {% endif %}
 
-    <p>
-        Note: This is an AI model prediction, not a final structural safety assessment.
-    </p>
+    {% for class_name, probability in probabilities.items %}
+        <div class="prob">
+            <div>{{ class_name }}: {{ probability }}%</div>
+            <div class="bar"><span style="width: {{ probability|stringformat:'f' }}%"></span></div>
+        </div>
+    {% endfor %}
 
+    <p class="muted">EfficientNetB0 classifier, 4 classes. A model prediction, not a structural safety assessment.</p>
 </div>
-
-</body>
-</html>
+{% endif %}
+{% endblock %}

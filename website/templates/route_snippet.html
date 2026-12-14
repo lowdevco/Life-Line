@@ -1,0 +1,14 @@
+{% if route %}
+<div class="route">
+    {% for leg in route.legs %}
+        {% if forloop.first %}<span class="stop">{{ leg.from }}</span>{% endif %}
+        <span class="leg">→ {{ leg.distance_km }} km{% if leg.condition != 'Open' %} ({{ leg.condition }}){% endif %} →</span>
+        <span class="stop">{{ leg.to }}</span>
+    {% empty %}
+        <span class="muted">Already at the destination.</span>
+    {% endfor %}
+</div>
+<p class="muted" style="margin-top: 6px;">Total {{ route.distance_km }} km</p>
+{% else %}
+<p class="error" style="margin: 0;">No open road connects these places. Clear a blocked road or use air support.</p>
+{% endif %}

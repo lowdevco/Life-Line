@@ -1,316 +1,287 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Life-Line | Welcome</title>
-
+    <title>Life-Line | Disaster Relief Logistics</title>
+    <script src="https://unpkg.com/lucide@latest"></script>
     <style>
         :root {
-            --navy: #0b2239;
-            --navy-2: #082f49;
-            --teal: #087e8b;
-            --teal-dark: #065f68;
-            --red: #e11d48;
-            --text: #12345a;
-            --muted: #64748b;
-            --bg-soft: #f1f5f9;
+            --primary: #142D4E;
+            --secondary: #2878B5;
+            --light-blue: #EAF3FA;
+            --background: #F4F7FB;
+            --white: #FFFFFF;
+            --text: #243B53;
+            --muted: #64748B;
+            --border: #E2E8F0;
         }
 
         * {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
+            font-family: 'Segoe UI', Arial, sans-serif;
         }
 
         body {
-            font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
             min-height: 100vh;
             display: flex;
-            justify-content: center;
-            align-items: center;
-            padding: 24px;
+            flex-direction: column;
+            background: var(--background);
             color: var(--text);
-            background:
-                radial-gradient(circle at 15% 20%, rgba(8, 126, 139, .55), transparent 45%),
-                radial-gradient(circle at 85% 80%, rgba(225, 29, 72, .25), transparent 40%),
-                linear-gradient(135deg, var(--navy), var(--navy-2) 55%, var(--teal));
-            overflow-x: hidden;
         }
 
-        /* Decorative floating blobs */
-        body::before,
-        body::after {
-            content: "";
-            position: fixed;
-            border-radius: 50%;
-            filter: blur(70px);
-            opacity: .35;
-            z-index: 0;
-            animation: float 9s ease-in-out infinite;
-        }
-
-        body::before {
-            width: 320px;
-            height: 320px;
-            background: var(--teal);
-            top: -80px;
-            left: -80px;
-        }
-
-        body::after {
-            width: 280px;
-            height: 280px;
-            background: var(--red);
-            bottom: -80px;
-            right: -60px;
-            animation-delay: -4s;
-        }
-
-        @keyframes float {
-
-            0%,
-            100% {
-                transform: translateY(0);
-            }
-
-            50% {
-                transform: translateY(30px);
-            }
-        }
-
-        .main-container {
-            position: relative;
-            z-index: 1;
-            width: 100%;
-            max-width: 900px;
-            padding: 56px 36px 36px;
-            border-radius: 24px;
-            text-align: center;
-            background: rgba(255, 255, 255, .95);
-            box-shadow: 0 25px 60px rgba(0, 0, 0, .35);
-            animation: rise .7s ease both;
-        }
-
-        @keyframes rise {
-            from {
-                opacity: 0;
-                transform: translateY(25px);
-            }
-
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        .logo {
-            width: 90px;
-            height: 90px;
-            margin: 0 auto 18px;
-            display: grid;
-            place-items: center;
-            font-size: 46px;
-            border-radius: 50%;
-            background: linear-gradient(135deg, #fff1f2, #ffe4e6);
-            box-shadow: 0 0 0 8px rgba(225, 29, 72, .08);
-            animation: pulse 2s ease-in-out infinite;
-        }
-
-        @keyframes pulse {
-
-            0%,
-            100% {
-                box-shadow: 0 0 0 6px rgba(225, 29, 72, .10);
-            }
-
-            50% {
-                box-shadow: 0 0 0 16px rgba(225, 29, 72, .03);
-            }
-        }
-
-        h1 {
-            font-size: 44px;
-            letter-spacing: 3px;
-            background: linear-gradient(90deg, var(--navy), var(--teal));
-            -webkit-background-clip: text;
-            background-clip: text;
-            -webkit-text-fill-color: transparent;
-            margin-bottom: 8px;
-        }
-
-        .subtitle {
-            color: var(--muted);
-            font-size: 17px;
-            margin-bottom: 8px;
-        }
-
-        .tagline {
-            display: inline-block;
-            font-size: 13px;
-            font-weight: 600;
-            color: var(--teal);
-            background: rgba(8, 126, 139, .1);
-            padding: 6px 14px;
-            border-radius: 999px;
-            margin-bottom: 38px;
-        }
-
-        .login-options {
+        .topbar {
+            background: var(--white);
+            border-bottom: 1px solid var(--border);
+            padding: 16px 32px;
             display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .brand-badge {
+            display: inline-flex;
+            align-items: center;
             justify-content: center;
-            gap: 26px;
-            flex-wrap: wrap;
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            background: var(--primary);
+            color: var(--white);
         }
 
-        .login-card {
-            width: 300px;
-            padding: 32px 26px;
-            border-radius: 16px;
-            background: var(--bg-soft);
-            border: 1px solid #e2e8f0;
-            border-top: 4px solid var(--teal);
-            transition: transform .25s, box-shadow .25s, background .25s;
+        .brand span span {
+            color: var(--secondary);
         }
 
-        .login-card:hover {
-            transform: translateY(-8px);
-            background: #fff;
-            box-shadow: 0 18px 35px rgba(8, 126, 139, .22);
+        .top-actions {
+            display: flex;
+            gap: 10px;
         }
 
-        .login-card.rescue {
-            border-top-color: var(--red);
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 9px 16px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: background 0.15s, border-color 0.15s;
         }
 
-        .login-card.rescue:hover {
-            box-shadow: 0 18px 35px rgba(225, 29, 72, .2);
+        .btn-primary {
+            background: var(--secondary);
+            color: var(--white);
+            border: 1px solid var(--secondary);
         }
 
-        .card-icon {
-            font-size: 38px;
-            margin-bottom: 10px;
+        .btn-primary:hover {
+            background: var(--primary);
+            border-color: var(--primary);
         }
 
-        .login-card h2 {
-            font-size: 22px;
-            margin-bottom: 8px;
+        .btn-outline {
+            background: var(--white);
+            color: var(--primary);
+            border: 1px solid var(--border);
         }
 
-        .login-card p {
+        .btn-outline:hover {
+            border-color: var(--secondary);
+            color: var(--secondary);
+        }
+
+        .hero {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 24px;
+        }
+
+        .hero-inner {
+            width: 100%;
+            max-width: 920px;
+        }
+
+        .hero-card {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 42px 36px;
+            margin-bottom: 24px;
+        }
+
+        .tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--secondary);
+            background: var(--light-blue);
+            padding: 5px 12px;
+            border-radius: 999px;
+            margin-bottom: 16px;
+        }
+
+        .hero-card h1 {
+            font-size: 34px;
+            color: var(--primary);
+            margin-bottom: 12px;
+            line-height: 1.2;
+        }
+
+        .hero-card p {
             color: var(--muted);
             font-size: 15px;
-            line-height: 1.5;
-            min-height: 48px;
+            line-height: 1.6;
+            max-width: 640px;
+            margin-bottom: 26px;
         }
 
-        .login-button {
-            display: block;
-            margin-top: 22px;
-            padding: 13px;
-            border-radius: 10px;
-            background: linear-gradient(135deg, var(--teal), var(--teal-dark));
-            color: #fff;
-            font-weight: 700;
-            text-decoration: none;
-            transition: transform .2s, box-shadow .2s;
-        }
-
-        .login-button:hover {
-            transform: scale(1.03);
-            box-shadow: 0 8px 18px rgba(8, 126, 139, .4);
-        }
-
-        .login-card.rescue .login-button {
-            background: linear-gradient(135deg, #f43f5e, #be123c);
-        }
-
-        .login-card.rescue .login-button:hover {
-            box-shadow: 0 8px 18px rgba(225, 29, 72, .4);
+        .hero-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
         }
 
         .features {
-            display: flex;
-            justify-content: center;
-            flex-wrap: wrap;
-            gap: 10px;
-            margin-top: 34px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
         }
 
-        .features a {
+        .feature-card {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 20px;
+        }
+
+        .feature-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            background: var(--light-blue);
+            color: var(--secondary);
+            margin-bottom: 12px;
+        }
+
+        .feature-card h3 {
+            font-size: 15px;
+            color: var(--primary);
+            margin-bottom: 6px;
+        }
+
+        .feature-card p {
             font-size: 13px;
             color: var(--muted);
-            background: #fff;
-            border: 1px solid #e2e8f0;
-            padding: 7px 14px;
-            border-radius: 999px;
+            line-height: 1.5;
+        }
+
+        .icon-svg {
+            width: 17px;
+            height: 17px;
+            flex-shrink: 0;
         }
 
         footer {
-            margin-top: 30px;
-            padding-top: 18px;
-            border-top: 1px solid #e2e8f0;
-            color: #94a3b8;
+            text-align: center;
+            padding: 18px 24px;
+            color: var(--muted);
             font-size: 13px;
+            border-top: 1px solid var(--border);
+            background: var(--white);
         }
 
         @media (max-width: 600px) {
-            .main-container {
-                padding: 40px 20px 28px;
-            }
-
-            h1 {
-                font-size: 34px;
-            }
-
-            .login-card {
-                width: 100%;
-            }
+            .topbar { padding: 14px 18px; }
+            .hero-card { padding: 28px 20px; }
+            .hero-card h1 { font-size: 26px; }
         }
     </style>
 </head>
-
 <body>
+    <header class="topbar">
+        <div class="brand">
+            <span class="brand-badge"><i data-lucide="shield-alert" class="icon-svg" aria-hidden="true"></i></span>
+            <span>LIFE<span>-LINE</span></span>
+        </div>
+        <div class="top-actions">
+            <a href="{% url 'login' %}" class="btn btn-outline">Sign In</a>
+            <a href="{% url 'register' %}" class="btn btn-primary">Create Account</a>
+        </div>
+    </header>
 
-    <div class="main-container">
-
-        <div class="logo">🚨</div>
-
-        <h1>LIFE-LINE</h1>
-        <p class="subtitle">AI-Based Disaster Relief Logistics System</p>
-        <span class="tagline">Faster response. Smarter relief. More lives saved.</span>
-
-        <div class="login-options">
-
-            <div class="login-card">
-                <div class="card-icon">🚨</div>
-                <h2>Sign In</h2>
-                <p>Access your Admin or Rescue Team dashboard based on your role.</p>
-                <a href="{% url 'login' %}" class="login-button">Login</a>
-                <p style="margin-top: 14px; font-size: 13px;">
-                    Don't have an account? <a href="{% url 'register' %}" style="color: #0b6e78; font-weight: 600;">Sign
-                        up</a>
+    <main class="hero">
+        <div class="hero-inner">
+            <section class="hero-card">
+                <span class="tag">
+                    <i data-lucide="activity" class="icon-svg" aria-hidden="true"></i>
+                    AI-Based Disaster Relief Logistics
+                </span>
+                <h1>Coordinate faster relief when every minute counts.</h1>
+                <p>
+                    Life-Line connects emergency coordinators and rescue teams with real-time village tracking,
+                    image-based damage assessment, road accessibility monitoring, and shortest-route dispatch planning.
                 </p>
-            </div>
+                <div class="hero-actions">
+                    <a href="{% url 'login' %}" class="btn btn-primary">
+                        <i data-lucide="log-in" class="icon-svg" aria-hidden="true"></i>
+                        Sign In to Portal
+                    </a>
+                    <a href="{% url 'register' %}" class="btn btn-outline">
+                        <i data-lucide="user-plus" class="icon-svg" aria-hidden="true"></i>
+                        Register Team Account
+                    </a>
+                </div>
+            </section>
 
+            <section class="features">
+                <div class="feature-card">
+                    <span class="feature-icon"><i data-lucide="cpu" class="icon-svg" aria-hidden="true"></i></span>
+                    <h3>Damage Assessment</h3>
+                    <p>Classify field imagery into severity levels to update village priority and road status.</p>
+                </div>
+                <div class="feature-card">
+                    <span class="feature-icon"><i data-lucide="bar-chart-3" class="icon-svg" aria-hidden="true"></i></span>
+                    <h3>Village Priority</h3>
+                    <p>Rank affected villages by casualties, vulnerable groups, and infrastructure access.</p>
+                </div>
+                <div class="feature-card">
+                    <span class="feature-icon"><i data-lucide="map" class="icon-svg" aria-hidden="true"></i></span>
+                    <h3>Route Optimization</h3>
+                    <p>Plan shortest open supply routes from stocked depots to high-priority villages.</p>
+                </div>
+            </section>
         </div>
+    </main>
 
+    <footer>
+        Life-Line Disaster Relief Management System
+    </footer>
 
-        <div class="features">
-            <a href="{% url 'village_priority' %}">🤖 AI Priority Prediction</a>
-            <a href="{% url 'damage_prediction' %}">📷 Image Detection</a>
-            <a href="{% url 'route_optimization' %}">🗺️ Route Optimization</a>
-            <a href="{% url 'resources' %}">📦 Resource Tracking</a>
-        </div>
-
-
-        <footer>
-            © LIFE-LINE Disaster Relief Management System
-        </footer>
-
-    </div>
-
+    <script>
+        if (window.lucide) {
+            window.lucide.createIcons();
+        }
+    </script>
 </body>
-
 </html>

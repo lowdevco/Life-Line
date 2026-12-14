@@ -1,0 +1,9 @@
+{{ map_data|json_script:map_id }}
+<div class="map {{ map_size }}" data-map="{{ map_id }}" role="region" aria-label="Map of villages and roads"></div>
+<div class="legend">
+    <span style="--dot: #B91C1C">High priority / blocked road</span>
+    <span style="--dot: #D97706">Medium / restricted road</span>
+    <span style="--dot: #15803D">Low / open road</span>
+    <span style="--dot: #2563EB">Planned route</span>
+    <span style="--dot: transparent" class="inline-icon">{% include 'partials/icon.html' with name='hospital' %} Hospital · {% include 'partials/icon.html' with name='resource' %} Supply Depot</span>
+</div>

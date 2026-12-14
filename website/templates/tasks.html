@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+
+{% block title %}Task Tracking{% endblock %}
+{% block page_title %}Task Tracking{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+    <h2 class="inline-icon">{% include 'partials/icon.html' with name='tasks' %} Task Tracking</h2>
+    <p>Every rescue task, who has it, the route they will take and what they reported.</p>
+</div>
+
+<div class="filters">
+    <a href="{% url 'tasks' %}" class="btn small {% if status %}light{% endif %}">All</a>
+    {% for s in statuses %}
+        <a href="{% url 'tasks' %}?status={{ s|urlencode }}" class="btn small {% if status != s %}light{% endif %}">{{ s }}</a>
+    {% endfor %}
+    <a href="{% url 'assign_task' %}" class="btn small" style="margin-left: auto;">+ Assign Task</a>
+</div>
+
+{% for task in tasks %}
+<div class="card">
+    <h3>
+        {{ task.village }}
+        <span class="badge {{ task.priority }}">{{ task.priority }}</span>
+        <span class="badge {{ task.status }}">{{ task.status }}</span>
+    </h3>
+
+    <div class="form-grid" style="margin-bottom: 14px;">
+        <div><p class="muted">Rescuer</p>{{ task.assigned_to.get_full_name|default:task.assigned_to.username|default:"Unassigned" }}</div>
+        <div><p class="muted">Disaster</p>{{ task.disaster|default:"—" }}</div>
+        <div><p class="muted">Supplies</p>{% if task.resource %}{{ task.resource_quantity }} × {{ task.resource.resource_name }}{% else %}—{% endif %}</div>
+        <div><p class="muted">Nearest hospital</p>{% if task.hospital %}{{ task.hospital }} ({{ task.hospital_km }} km){% else %}—{% endif %}</div>
+    </div>
+
+    <p style="margin-bottom: 14px;">{{ task.task_description }}</p>
+
+    <p class="muted" style="margin-bottom: 6px;">Route from {{ task.route_start|default:"—" }}</p>
+    {% if task.route_start %}
+        {% include 'route_snippet.html' with route=task.route %}
+        <div style="margin-top: 12px;">
+            {% include 'map.html' with map_id=task.map_id map_data=task.map_data map_size='small' %}
+        </div>
+    {% else %}
+        <p class="muted">No start point set.</p>
+    {% endif %}
+
+    {% if task.report %}
+        <p style="margin-top: 14px;"><strong>Rescuer report:</strong> {{ task.report }}</p>
+    {% endif %}
+    <p class="muted" style="margin-top: 10px;">Assigned {{ task.created_at|date:"d M Y, H:i" }} · Updated {{ task.updated_at|date:"d M Y, H:i" }}</p>
+</div>
+{% empty %}
+<div class="card">
+    <p class="muted">No tasks yet. Assign one from <a href="{% url 'village_priority' %}">Village Priority</a> or <a href="{% url 'assign_task' %}">Assign Rescue Task</a>.</p>
+</div>
+{% endfor %}
+{% endblock %}

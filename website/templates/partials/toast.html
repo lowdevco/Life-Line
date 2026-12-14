@@ -1,0 +1,127 @@
+<div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+<div id="confirm-modal" class="confirm-overlay" hidden>
+    <div class="confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+        <div class="confirm-head">
+            <span class="confirm-icon"><i data-lucide="alert-triangle" class="icon-svg" aria-hidden="true"></i></span>
+            <h4 id="confirm-title">Confirm Action</h4>
+        </div>
+        <p id="confirm-message"></p>
+        <div class="confirm-actions">
+            <button type="button" id="confirm-cancel" class="btn small light">Cancel</button>
+            <button type="button" id="confirm-ok" class="btn small danger">Delete</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function () {
+        var container = document.getElementById('toast-container');
+
+        function iconName(type) {
+            if (type === 'error') return 'alert-circle';
+            if (type === 'warning') return 'alert-triangle';
+            return 'check-circle-2';
+        }
+
+        window.showToast = function (text, type) {
+            if (!container || !text) return;
+            var kind = type === 'error' || type === 'danger' ? 'error' : (type === 'warning' ? 'warning' : 'success');
+            var toast = document.createElement('div');
+            toast.className = 'toast toast-' + kind;
+            toast.setAttribute('role', 'status');
+
+            var iconWrap = document.createElement('span');
+            iconWrap.className = 'toast-icon';
+            var iconEl = document.createElement('i');
+            iconEl.setAttribute('data-lucide', iconName(kind));
+            iconEl.className = 'icon-svg';
+            iconWrap.appendChild(iconEl);
+
+            var msg = document.createElement('span');
+            msg.className = 'toast-text';
+            msg.textContent = text;
+
+            var closeBtn = document.createElement('button');
+            closeBtn.type = 'button';
+            closeBtn.className = 'toast-close';
+            closeBtn.setAttribute('aria-label', 'Dismiss');
+            closeBtn.innerHTML = '&times;';
+            closeBtn.onclick = function () {
+                toast.classList.add('toast-hide');
+                setTimeout(function () { toast.remove(); }, 200);
+            };
+
+            toast.appendChild(iconWrap);
+            toast.appendChild(msg);
+            toast.appendChild(closeBtn);
+            container.appendChild(toast);
+
+            if (window.lucide) {
+                window.lucide.createIcons({ nodes: [iconEl] });
+            }
+
+            setTimeout(function () {
+                if (toast.parentNode) {
+                    toast.classList.add('toast-hide');
+                    setTimeout(function () { toast.remove(); }, 200);
+                }
+            }, 4500);
+        };
+
+        var overlay = document.getElementById('confirm-modal');
+        var msgEl = document.getElementById('confirm-message');
+        var cancelBtn = document.getElementById('confirm-cancel');
+        var okBtn = document.getElementById('confirm-ok');
+        var pendingForm = null;
+
+        document.addEventListener('submit', function (e) {
+            var form = e.target;
+            if (form.dataset && form.dataset.confirm && !form.dataset.confirmed) {
+                e.preventDefault();
+                pendingForm = form;
+                msgEl.textContent = form.dataset.confirm;
+                overlay.hidden = false;
+            }
+        });
+
+        if (cancelBtn) {
+            cancelBtn.onclick = function () {
+                overlay.hidden = true;
+                pendingForm = null;
+            };
+        }
+        if (okBtn) {
+            okBtn.onclick = function () {
+                if (pendingForm) {
+                    pendingForm.dataset.confirmed = '1';
+                    pendingForm.submit();
+                }
+                overlay.hidden = true;
+            };
+        }
+        if (overlay) {
+            overlay.onclick = function (e) {
+                if (e.target === overlay) {
+                    overlay.hidden = true;
+                    pendingForm = null;
+                }
+            };
+        }
+
+        {% if messages %}
+            {% for msg in messages %}
+                window.showToast("{{ msg|escapejs }}", "{{ msg.tags|default:'success'|escapejs }}");
+            {% endfor %}
+        {% endif %}
+        {% if error %}
+            window.showToast("{{ error|escapejs }}", "error");
+        {% endif %}
+        {% if message %}
+            window.showToast("{{ message|escapejs }}", "success");
+        {% endif %}
+        {% if applied %}
+            window.showToast("{{ applied|escapejs }}", "success");
+        {% endif %}
+    })();
+</script>

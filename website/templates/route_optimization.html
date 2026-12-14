@@ -1,160 +1,86 @@
+{% extends 'base.html' %}
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Route Optimization | Life-Line</title>
+{% block title %}Route Optimization{% endblock %}
+{% block page_title %}Route Optimization{% endblock %}
 
-    <style>
-        body {
-            margin: 0;
-            padding: 30px;
-            font-family: Arial, sans-serif;
-            background: #f4f7fb;
-            color: #263445;
-        }
+{% block content %}
+<div class="page-heading">
+    <h2 class="inline-icon">{% include 'partials/icon.html' with name='route' %} Route Optimization</h2>
+    <p>A* search finds the shortest open route, using straight-line distance to the destination as its heuristic. Blocked roads are skipped and restricted roads cost 1.5× their length.</p>
+</div>
 
-        .container {
-            max-width: 1200px;
-            margin: auto;
-        }
+<div class="card">
+    <h3>Find Shortest Route</h3>
+    {% if not total_roads %}
+        <p class="muted" style="margin-bottom: 12px;">No roads recorded yet. Add them on <a href="{% url 'road_accessibility' %}">Road Accessibility</a>.</p>
+    {% endif %}
+    <form method="GET" class="form-grid">
+        <div class="field">
+            <label for="from">From</label>
+            <select id="from" name="from" required>
+                <option value="">Select village</option>
+                {% for v in villages %}<option value="{{ v.id }}" {% if start == v %}selected{% endif %}>{{ v.village_name }}</option>{% endfor %}
+            </select>
+        </div>
+        <div class="field">
+            <label for="to">To</label>
+            <select id="to" name="to" required>
+                <option value="">Select village</option>
+                {% for v in villages %}<option value="{{ v.id }}" {% if end == v %}selected{% endif %}>{{ v.village_name }}</option>{% endfor %}
+            </select>
+        </div>
+        <div style="align-self: end;"><button type="submit" class="btn">Find Route</button></div>
+    </form>
 
-        h1 {
-            color: #183b56;
-        }
-
-        .summary {
-            background: white;
-            padding: 22px;
-            border-radius: 12px;
-            margin: 25px 0;
-            box-shadow: 0 3px 12px #00000010;
-        }
-
-        .summary h2 {
-            font-size: 32px;
-            margin: 5px 0;
-        }
-
-        .table-box {
-            background: white;
-            padding: 20px;
-            border-radius: 12px;
-            overflow-x: auto;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            min-width: 900px;
-        }
-
-        th, td {
-            padding: 13px;
-            border-bottom: 1px solid #e5e9ef;
-            text-align: left;
-        }
-
-        th {
-            background: #183b56;
-            color: white;
-        }
-
-        .High {
-            color: #dc3545;
-            font-weight: bold;
-        }
-
-        .Medium {
-            color: #e69b00;
-            font-weight: bold;
-        }
-
-        .Low {
-            color: #198754;
-            font-weight: bold;
-        }
-
-        .back {
-            display: inline-block;
-            margin-bottom: 20px;
-            color: #183b56;
-            text-decoration: none;
-            font-weight: bold;
-        }
-
-        .error {
-            color: #dc3545;
-            padding: 15px;
-        }
-
-        .note {
-            margin-top: 20px;
-            padding: 15px;
-            background: #fff3cd;
-            border-radius: 8px;
-            color: #664d03;
-        }
-    </style>
-</head>
-
-<body>
-<div class="container">
-
-    <a href="{% url 'dashboard' %}" class="back">← Back to Dashboard</a>
-
-    <h1>Route Optimization</h1>
-    <p>AI-based rescue route optimization results</p>
-
-    {% if error %}
-        <p class="error">{{ error }}</p>
-    {% else %}
-
-    <div class="summary">
-        <p>Total Optimized Routes</p>
-        <h2>{{ total_routes }}</h2>
-    </div>
-
-    <div class="table-box">
-        <h2>Optimized Rescue Routes</h2>
-
-        <table>
-            <thead>
-                <tr>
-                    {% for key in routes.0.keys %}
-                        <th>{{ key }}</th>
-                    {% endfor %}
-                </tr>
-            </thead>
-
-            <tbody>
-                {% for route in routes %}
-                    <tr>
-                        {% for key, value in route.items %}
-                            {% if key == 'Predicted_Priority' %}
-                                <td class="{{ value }}">{{ value }}</td>
-                            {% else %}
-                                <td>{{ value }}</td>
-                            {% endif %}
-                        {% endfor %}
-                    </tr>
-                {% empty %}
-                    <tr>
-                        <td colspan="10">No route data available.</td>
-                    </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>
-
-    <div class="note">
-        <strong>Important:</strong> These are AI-generated route suggestions.
-        Rescue teams must verify current road conditions and safety before travel.
-    </div>
-
+    {% if searched %}
+        <div style="margin-top: 20px;">
+            {% include 'route_snippet.html' with route=route %}
+            {% if route %}
+                <p class="muted">A* explored {{ route.explored }} village{{ route.explored|pluralize }}; Dijkstra would explore {{ route.dijkstra_explored }} for the same answer.</p>
+            {% endif %}
+        </div>
     {% endif %}
 
+    <div style="margin-top: 20px;">
+        {% include 'map.html' with map_id='route-map' %}
+    </div>
 </div>
-</body>
-</html>
+
+<div class="card">
+    <h3>Dispatch Plan</h3>
+    <p class="muted" style="margin-bottom: 14px;">Villages in model-predicted priority order, each served from the closest depot that has stock.</p>
+    <table>
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Village</th>
+                <th>Priority</th>
+                <th>Nearest Depot</th>
+                <th>Route</th>
+                {% if not is_rescuer %}<th></th>{% endif %}
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in routes %}
+            <tr>
+                <td>{{ row.stop }}</td>
+                <td>{{ row.village.village_name }}</td>
+                <td><span class="badge {{ row.level }}">{{ row.level }}</span> {{ row.score }}</td>
+                <td>{{ row.depot|default:"None reachable" }}</td>
+                <td>{% if row.route %}{% include 'route_snippet.html' with route=row.route %}{% else %}<span class="muted">—</span>{% endif %}</td>
+                {% if not is_rescuer %}
+                <td><a class="btn small" href="{% url 'assign_task' %}?village={{ row.village.id }}">Assign</a></td>
+                {% endif %}
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="6" class="muted">No villages registered yet.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% if not depots %}
+        <p class="muted" style="margin-top: 12px;">No resource is stored at a village with stock, so no depot can be chosen. Set "Stored at" on your resources.</p>
+    {% endif %}
+</div>
+{% endblock %}

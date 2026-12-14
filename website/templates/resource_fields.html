@@ -1,0 +1,47 @@
+{% if error %}
+    <p class="error">{{ error }}</p>
+{% endif %}
+
+<div class="form-grid">
+    <div class="field">
+        <label for="resource_name">Resource</label>
+        <input type="text" id="resource_name" name="resource_name" list="resource-names" value="{{ resource.resource_name|default:'' }}" required>
+        <datalist id="resource-names">
+            <option value="Food Packets">
+            <option value="Drinking Water">
+            <option value="Medicines">
+            <option value="Blankets">
+            <option value="First Aid Kits">
+            <option value="Rescue Vehicles">
+        </datalist>
+    </div>
+
+    <div class="field">
+        <label for="quantity">Quantity</label>
+        <input type="number" id="quantity" name="quantity" min="0" value="{{ resource.quantity|default:0 }}" required>
+    </div>
+
+    <div class="field">
+        <label for="village">Stored at Village</label>
+        <select id="village" name="village">
+            <option value="">Not set</option>
+            {% for v in villages %}
+                <option value="{{ v.id }}" {% if v.id == resource.village_id %}selected{% endif %}>{{ v.village_name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div class="field">
+        <label for="location">Depot Name</label>
+        <input type="text" id="location" name="location" value="{{ resource.location|default:'' }}" placeholder="Optional">
+    </div>
+
+    <div class="field">
+        <label for="availability">Availability</label>
+        <select id="availability" name="availability">
+            <option value="Available" {% if resource.availability == 'Available' %}selected{% endif %}>Available</option>
+            <option value="Distributed" {% if resource.availability == 'Distributed' %}selected{% endif %}>Distributed</option>
+            <option value="Out of Stock" {% if resource.availability == 'Out of Stock' %}selected{% endif %}>Out of Stock</option>
+        </select>
+    </div>
+</div>

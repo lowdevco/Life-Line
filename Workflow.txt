@@ -1,0 +1,146 @@
+LIFE-LINE: AI-BASED DISASTER RELIEF LOGISTICS SYSTEM
+====================================================
+
+What it does
+------------
+Life-Line helps a district control room respond to a disaster (landslide,
+flood, cyclone...). It decides which villages need help first, how to reach
+them on damaged roads, and tracks every rescue team until the job is done.
+
+Two roles:
+  Admin / coordinator  - runs the control room, assigns work
+  Rescuer              - works in the field, reports back
+
+Three intelligent components:
+  1. Damage Assessment  - deep learning (CNN) on field photos
+  2. Village Priority   - trained machine-learning classifier
+  3. Route Planning     - A* search (AI search algorithm) on the road network
+
+The ML outputs feed each other: photos -> damage/road condition -> priority
+and routes -> task assignment.
+
+
+End-to-end workflow
+-------------------
+
+STEP 1  Report the disaster                                 (Admin)
+        Disasters -> Report Disaster
+        Type, date, location, severity (Low/Medium/High/Critical).
+        Severity is an input to the priority model.
+
+STEP 2  Register villages and the road network              (Admin)
+        Villages -> Add Village: population, injured, children, elderly,
+        hospital access, map coordinates, and the disaster affecting it.
+        Road Accessibility -> Add Road: two villages, distance, condition.
+        Resources: stock and the village where it is stored (the depot).
+        Hospitals: name, beds, village.
+        (Demo data for the Nilgiris: python manage.py seed_demo)
+
+STEP 3  Assess damage from field photos                     (Admin or Rescuer)
+        Damage Assessment -> upload a photo -> choose what it shows:
+
+          Village photo -> CNN predicts no / minor / major damage / destroyed
+                        -> saved as the village's damage level
+                        -> village priority is recalculated
+
+          Road photo    -> CNN predicts the damage class
+                        -> converted to road condition:
+                             no damage    -> Open
+                             minor damage -> Restricted
+                             major damage -> Blocked
+                             destroyed    -> Blocked
+                        -> every route is recalculated around it
+
+        Human in the loop: if the model is less than 50% confident the result
+        is NOT applied automatically. The user checks the photo and confirms,
+        or enters the value by hand.
+
+        Manual entry: damage level (Edit Village) and road condition
+        (Road Accessibility) can always be set by hand, for example when there
+        is no photo or TensorFlow is not installed. Every value is labelled
+        "AI xx%" or "Manual" so the source is always visible.
+
+STEP 4  ML prioritises the villages                         (automatic)
+        Village Priority page. For every village the classifier reads:
+          - injured / population
+          - (children + elderly) / population
+          - number injured (scaled)
+          - road access (from the condition of its connected roads)
+          - no hospital in the village
+          - damage level from Step 3 (unassessed = treated as moderate)
+          - severity of the linked disaster
+        and predicts Low / Medium / High with probabilities.
+        Urgency score = P(High) + 0.5 x P(Medium), 0-100, used for ranking.
+
+STEP 5  Plan routes                                         (automatic)
+        Route Optimization page:
+          - A* search finds the shortest open route between two villages.
+            Heuristic: straight-line (haversine) distance to the destination.
+            Blocked roads are removed; restricted roads cost 1.5x distance.
+            The page shows how many villages A* explored versus Dijkstra.
+          - Dispatch plan: villages in ML priority order, each served from
+            the nearest depot that has stock.
+          - Map shows villages coloured by priority, roads by condition,
+            hospitals, depots, and the planned route.
+
+STEP 6  Assign a rescue task                                (Admin)
+        From Village Priority, Villages, Disasters or Assign Rescue Task:
+          - village (priority pre-filled from the ML prediction)
+          - rescuer
+          - supplies and quantity (deducted from stock immediately; the
+            form refuses more than is available)
+          - start point (defaults to where the supplies are stored)
+
+STEP 7  Rescuer carries out the task                        (Rescuer)
+        My Tasks shows:
+          - the task, supplies to carry, village situation
+          - A* route from the depot, on a map
+          - nearest hospital by road
+        The rescuer updates status (Pending -> In Progress -> Completed)
+        and writes a field report. New photos from the field go back to
+        Step 3 and update priorities and routes for everyone.
+
+STEP 8  Coordinator monitors                                (Admin)
+        Dashboard: task counts, high-priority villages, blocked roads,
+        operations map. Task Tracking: every task, rescuer, route and report,
+        filterable by status.
+
+
+The models
+----------
+Damage classifier
+  File:   website/ml_models/disaster_damage_model.keras
+  Model:  EfficientNetB0 (transfer learning), input 224x224 RGB
+  Output: destroyed, major_damage, minor_damage, no_damage
+  These are the xBD building-damage classes. The training notebook and
+  evaluation results are not in this repository.
+
+Priority classifier
+  File:     website/ml_models/priority_model.json
+  Model:    multinomial logistic regression (NumPy), 7 features, 3 classes
+  Training: python manage.py train_priority_model
+  Data:     6,000 synthetic village scenarios labelled by a triage rule,
+            with 5% label noise. 80/20 train/test split.
+            High-priority cases are weighted 2x so fewer of them are missed.
+  Result:   about 93% test accuracy; confusion matrix and feature weights are
+            shown on the Village Priority page.
+  Limit:    the labels come from a rule, not from real past disasters.
+            Retrain on recorded outcomes when such data is available.
+
+Route planner
+  A* search with an admissible heuristic (road distance is never shorter
+  than straight-line distance), so it returns the same optimal route as
+  Dijkstra while exploring fewer villages. Nearest depot and nearest
+  hospital use Dijkstra (one source, many targets).
+
+
+Running it
+----------
+  pip install -r requirements.txt
+  python manage.py migrate
+  python manage.py seed_demo            (optional demo data)
+  python manage.py createsuperuser      (first admin)
+  python manage.py runserver
+
+  New sign-ups are rescuers. Make someone an admin in /admin/ by adding them
+  to the "admin" group. The map needs an internet connection (OpenStreetMap).

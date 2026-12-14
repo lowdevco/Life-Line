@@ -1,235 +1,84 @@
+{% extends 'base.html' %}
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Assigned Rescue Tasks - Life-Line</title>
+{% block title %}My Tasks{% endblock %}
+{% block page_title %}My Tasks{% endblock %}
 
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: Arial, sans-serif;
-        }
-
-        body {
-            background: #F4F7FB;
-            color: #243B53;
-        }
-
-        .sidebar {
-            width: 255px;
-            height: 100vh;
-            position: fixed;
-            top: 0;
-            left: 0;
-            background: #142D4E;
-            padding: 25px 18px;
-        }
-
-        .sidebar h2 {
-            color: white;
-            margin-bottom: 35px;
-        }
-
-        .menu-heading {
-            color: #9DB7D0;
-            font-size: 12px;
-            margin: 25px 10px 12px;
-            font-weight: bold;
-        }
-
-        .sidebar a {
-            display: block;
-            text-decoration: none;
-            color: white;
-            padding: 13px 14px;
-            margin-bottom: 8px;
-            border-radius: 6px;
-            font-size: 14px;
-        }
-
-        .sidebar a:hover,
-        .sidebar a.active {
-            background: #2878B5;
-        }
-
-        .main-content {
-            margin-left: 255px;
-            padding: 40px;
-        }
-
-        h1 {
-            color: #142D4E;
-            margin-bottom: 10px;
-        }
-
-        .subtitle {
-            color: #64748B;
-            margin-bottom: 30px;
-        }
-
-        .task-container {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-            gap: 22px;
-        }
-
-        .task-card {
-            background: white;
-            padding: 25px;
-            border-radius: 10px;
-            border: 1px solid #E2E8F0;
-            box-shadow: 0 3px 12px rgba(0,0,0,0.05);
-        }
-
-        .task-card h3 {
-            color: #2878B5;
-            margin-bottom: 18px;
-        }
-
-        .task-card p {
-            margin-bottom: 14px;
-            line-height: 1.5;
-            font-size: 14px;
-        }
-
-        label {
-            display: block;
-            margin: 18px 0 8px;
-            font-weight: bold;
-            font-size: 14px;
-        }
-
-        select {
-            width: 100%;
-            padding: 11px;
-            border: 1px solid #CBD5E1;
-            border-radius: 6px;
-            background: white;
-        }
-
-        button {
-            width: 100%;
-            margin-top: 15px;
-            padding: 12px;
-            border: none;
-            border-radius: 6px;
-            background: #2878B5;
-            color: white;
-            font-weight: bold;
-            cursor: pointer;
-        }
-
-        button:hover {
-            background: #142D4E;
-        }
-
-        .empty-message {
-            background: white;
-            padding: 30px;
-            border-radius: 10px;
-            border: 1px solid #E2E8F0;
-        }
-
-        .empty-message h3 {
-            color: #2878B5;
-            margin-bottom: 10px;
-        }
-
-        @media (max-width: 700px) {
-            .sidebar {
-                width: 190px;
-            }
-
-            .main-content {
-                margin-left: 190px;
-                padding: 20px;
-            }
-        }
-    </style>
-</head>
-
-<body>
-
- <!-- SIDEBAR -->
-    <div class="sidebar">
-
-        <div class="logo">
-            🚨 LIFE<span>-LINE</span>
-        </div>
-
-        <div class="menu">
-
-            <div class="menu-title">MAIN MENU</div>
-
-            <a href="/rescue-dashboard" class="active">
-                📊 Dashboard
-            </a>
-
-            <div class="menu-title">RESCUE OPERATIONS</div>
-
-            <a href="/rescue-disasters">
-                🌪️ View Disasters
-            </a>
-
-            <a href="/rescue-villages">
-                🏘️ View Villages
-            </a>
-
-            <a href="/rescue-tasks">
-                📋 Assigned Tasks
-            </a>
-
-            <div class="menu-title">ACCOUNT</div>
-
-            <a href="/rescue-logout" class="logout">
-                🚪 Logout
-            </a>
-
-        </div>
-    </div>
-
-<div class="main-content">
-    <h1>Assigned Rescue Tasks</h1>
-    <p class="subtitle">View and update the tasks assigned to your rescue team.</p>
-
-    {% if tasks %}
-        <div class="task-container">
-            {% for task in tasks %}
-            <div class="task-card">
-                <h3>{{ task.village_name }}</h3>
-
-                <p><strong>Task Description:</strong> {{ task.task_description }}</p>
-                <p><strong>Priority:</strong> {{ task.priority }}</p>
-                <p><strong>Status:</strong> {{ task.status }}</p>
-
-                <form action="{% url 'rescue_tasks' %}" method="POST">
-                    {% csrf_token %}
-                    <input type="hidden" name="task_id" value="{{ task.id }}">
-                    <label>Update Task Status</label>
-
-                    <select name="task_status" required>
-                        <option value="Pending" {% if task.status == 'Pending' %}selected{% endif %}>Pending</option>
-                        <option value="In Progress" {% if task.status == 'In Progress' %}selected{% endif %}>In Progress</option>
-                        <option value="Completed" {% if task.status == 'Completed' %}selected{% endif %}>Completed</option>
-                    </select>
-
-                    <button type="submit">Update Status</button>
-                </form>
-            </div>
-            {% endfor %}
-        </div>
-    {% else %}
-        <div class="empty-message">
-            <h3>No Tasks Assigned</h3>
-            <p>Currently, there are no tasks assigned to your rescue team.</p>
-        </div>
-    {% endif %}
+{% block content %}
+<div class="page-heading">
+    <h2 class="inline-icon">{% include 'partials/icon.html' with name='tasks' %} My Tasks</h2>
+    <p>Tasks assigned to you, with the shortest open route and the nearest hospital.</p>
 </div>
 
-</body>
-</html>
+{% for task in tasks %}
+<div class="card">
+    <h3>
+        {{ task.village }}
+        <span class="badge {{ task.priority }}">{{ task.priority }}</span>
+        <span class="badge {{ task.status }}">{{ task.status }}</span>
+    </h3>
 
+    <p style="margin-bottom: 14px;">{{ task.task_description }}</p>
+
+    <div class="form-grid" style="margin-bottom: 14px;">
+        <div><p class="muted">Disaster</p>{{ task.disaster|default:"—" }}</div>
+        <div><p class="muted">Carry</p>{% if task.resource %}{{ task.resource_quantity }} × {{ task.resource.resource_name }}{% else %}—{% endif %}</div>
+        <div><p class="muted">Village</p>{{ task.village.injured_people }} injured · road {{ task.village.road_condition }}</div>
+        <div><p class="muted">Nearest hospital</p>{% if task.hospital %}{{ task.hospital }} ({{ task.hospital_km }} km){% if task.hospital.contact_number %} · {{ task.hospital.contact_number }}{% endif %}{% else %}—{% endif %}</div>
+    </div>
+
+    <p class="muted" style="margin-bottom: 6px;">Route from {{ task.route_start|default:"—" }}</p>
+    {% if task.route_start %}
+        {% include 'route_snippet.html' with route=task.route %}
+        <div style="margin-top: 12px;">
+            {% include 'map.html' with map_id=task.map_id map_data=task.map_data map_size='small' %}
+        </div>
+    {% else %}
+        <p class="muted">No start point set. Ask the coordinator.</p>
+    {% endif %}
+
+    <form action="{% url 'rescue_tasks' %}" method="POST" class="form-grid" style="margin-top: 18px;">
+        {% csrf_token %}
+        <input type="hidden" name="task_id" value="{{ task.id }}">
+        <div class="field">
+            <label for="status-{{ task.id }}">Status</label>
+            <select id="status-{{ task.id }}" name="task_status">
+                {% for s in statuses %}
+                    <option value="{{ s }}" {% if task.status == s %}selected{% endif %}>{{ s }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="field full">
+            <label for="report-{{ task.id }}">Field report</label>
+            <textarea id="report-{{ task.id }}" name="report" rows="2" placeholder="People rescued, supplies delivered, problems on the way">{{ task.report }}</textarea>
+        </div>
+        <div><button type="submit" class="btn">Update Task</button></div>
+    </form>
+</div>
+{% empty %}
+<div class="card">
+    <h3>No active tasks</h3>
+    <p class="muted">The coordinator has not assigned you anything right now.</p>
+</div>
+{% endfor %}
+
+{% if completed %}
+<div class="card">
+    <h3>Recently Completed</h3>
+    <table>
+        <thead>
+            <tr><th>Village</th><th>Task</th><th>Report</th><th>Completed</th></tr>
+        </thead>
+        <tbody>
+            {% for task in completed %}
+            <tr>
+                <td>{{ task.village }}</td>
+                <td>{{ task.task_description|truncatechars:60 }}</td>
+                <td>{{ task.report|default:"—" }}</td>
+                <td>{{ task.updated_at|date:"d M, H:i" }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+{% endblock %}
